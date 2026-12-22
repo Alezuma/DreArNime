@@ -267,9 +267,8 @@
           <video id="camera-video" class="hidden" autoplay playsinline muted></video>
           <canvas id="three-canvas"></canvas>
 
-          <!-- Overlay Superior Responsivo (sem offsets fixos sobrepostos) -->
+          <!-- Overlay Superior Responsivo -->
           <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex flex-col gap-1.5 pointer-events-none">
-            <!-- Linha 1: Controles principais -->
             <div class="flex items-start justify-between gap-1.5">
               <div class="flex items-center gap-1 flex-wrap pointer-events-auto">
                 <label class="btn-soft rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Carregar modelo 3D e texturas PNG">
@@ -303,7 +302,6 @@
               </div>
             </div>
 
-            <!-- Linha 2: Status do Rig + Ancorar + Transformação -->
             <div class="flex items-center justify-between gap-2">
               <div id="rig-status-badge" class="glass rounded-xl px-2.5 py-1 text-[10px] font-bold flex items-center gap-1.5 pointer-events-auto max-w-[60vw]">
                 <span id="rig-status-dot" class="w-2 h-2 rounded-full inline-block bg-emerald-400 shrink-0"></span>
@@ -317,7 +315,6 @@
               </div>
             </div>
 
-            <!-- Banners dinâmicos no mesmo fluxo -->
             <div class="flex flex-col items-center gap-1.5">
               <div id="rec-indicator-badge" class="hidden self-end rounded-full px-3 py-1 text-[10px] font-bold text-white bg-rose-600 shadow-lg flex items-center gap-1.5 pointer-events-auto">
                 <span class="w-2 h-2 rounded-full bg-white rec-dot inline-block"></span>
@@ -334,6 +331,12 @@
                 <button id="btn-cancel-place" class="underline text-[11px] opacity-85">Cancelar</button>
               </div>
 
+              <div id="xr-active-banner" class="hidden btn-accent rounded-2xl px-4 py-2 text-xs font-bold shadow-lg flex items-center gap-2 pointer-events-auto">
+                <span id="xr-banner-text">🌐 Aponte para o chão e toque para fixar</span>
+                <button id="btn-xr-reposition" class="underline text-[11px] opacity-90 hidden">Reposicionar</button>
+                <button id="btn-xr-exit" class="underline text-[11px] opacity-90">Sair AR</button>
+              </div>
+
               <div id="ar-qr-toast" class="hidden glass-strong rounded-2xl px-4 py-2 flex items-center gap-3 pointer-events-auto">
                 <img id="ar-qr-toast-img" class="w-10 h-10 rounded-xl object-cover border border-pink-300" alt="">
                 <div>
@@ -344,7 +347,7 @@
             </div>
           </div>
 
-          <!-- Rodapé do palco AR: Radar 360° + Órbita -->
+          <!-- Rodapé do palco AR -->
           <div class="absolute bottom-3 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2 pointer-events-none">
             <div id="radar-360" class="glass rounded-2xl px-2 py-1.5 flex items-center gap-1.5 pointer-events-auto shrink-0">
               <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-pink-400/50 relative flex items-center justify-center bg-white/30 shrink-0">
@@ -382,7 +385,7 @@
             </div>
             <div id="ar-textures-list" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-3"></div>
             <p id="ar-textures-empty" class="text-[11px] mb-3 rounded-xl p-2.5" style="background: var(--pill-bg); color: var(--text-muted);">
-              Nenhuma textura PNG anexada ainda. Se seu modelo FBX/OBJ (ex.: <strong>file.fbx</strong>) aparecer cinza ou escuro, carregue o arquivo de textura correspondente (ex.: <strong>file.png</strong>) acima!
+              Nenhuma textura PNG anexada ainda. Se seu modelo FBX/OBJ aparecer cinza ou escuro, carregue o arquivo de textura correspondente acima!
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-2xl mb-3 text-[11px] font-bold" style="background: var(--pill-bg);">
               <label class="flex items-center gap-2 cursor-pointer">
@@ -548,7 +551,6 @@
       <!-- ============ ABA 3: GALERIA ============ -->
       <section id="tab-gallery" class="hidden absolute inset-0 overflow-y-auto px-3 pb-6 pt-2">
         <div class="max-w-5xl mx-auto">
-          <!-- Visão de Pastas -->
           <div id="gallery-folders-view">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
@@ -566,7 +568,6 @@
             </div>
           </div>
 
-          <!-- Visão de Pasta Aberta -->
           <div id="gallery-folder-view" class="hidden">
             <div class="glass rounded-3xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -696,14 +697,14 @@
               </svg>
             </div>
             <div class="text-xl font-bold" style="color: var(--brand);">DreArNime</div>
-            <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">Dreaming with Animes in Reality • v6.2</div>
+            <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">Dreaming with Animes in Reality • v6.2 WebXR</div>
             <button id="btn-reset-demo" class="mt-3 btn-soft rounded-xl px-3 py-1.5 text-[11px] font-bold">Restaurar Demo (Naomi-chan)</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- NAVEGAÇÃO INFERIOR (5 ABAS) -->
+    <!-- NAVEGAÇÃO INFERIOR -->
     <nav class="shrink-0 px-2 pt-1 z-30 bottom-nav-wrap">
       <div class="glass-strong rounded-full p-1 grid grid-cols-5 gap-0.5 max-w-lg mx-auto">
         <button data-tab="ar" class="nav-btn active rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">✨</span><span>Palco AR</span></button>
@@ -715,7 +716,7 @@
     </nav>
   </div>
 
-  <!-- ======================== MODAL APK (INICIA HIDDEN) ======================== -->
+  <!-- ======================== MODAIS ======================== -->
   <div id="apk-modal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-3 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-3">
@@ -738,7 +739,6 @@
       </div>
       <div class="border rounded-2xl p-3.5 mb-3" style="border-color: var(--border);">
         <div class="text-xs font-bold mb-1">📦 Baixar DreArNime.html / GitHub Actions</div>
-        <p class="text-[11px] mb-2.5" style="color: var(--text-muted);">Envie o HTML limpo para o seu repositório privado no GitHub Actions para compilar APK com assinatura, ou hospede grátis para usar no PWABuilder.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button id="btn-download-html" class="btn-primary rounded-xl px-3 py-2 text-[11px] font-bold">⬇️ Baixar DreArNime.html</button>
           <button id="btn-share-html" class="btn-accent rounded-xl px-3 py-2 text-[11px] font-bold">📤 Compartilhar / Salvar HTML</button>
@@ -747,9 +747,6 @@
           <button id="btn-copy-html" class="btn-soft rounded-xl px-3 py-2 text-[11px] font-bold">📋 Copiar código HTML</button>
           <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener noreferrer" class="btn-soft rounded-xl px-3 py-2 text-[11px] font-bold text-center flex items-center justify-center">🌐 Abrir PWABuilder</a>
         </div>
-        <p class="text-[10px] mt-2 rounded-xl p-2" style="background: var(--pill-bg); color: var(--text-muted);">
-          💡 Se o visualizador interno bloquear o download direto, use <strong>"Compartilhar / Salvar HTML"</strong> ou <strong>"Copiar código HTML"</strong>.
-        </p>
       </div>
       <div class="text-center">
         <label class="inline-flex items-center gap-2 text-[11px] font-bold cursor-pointer">
@@ -760,7 +757,6 @@
     </div>
   </div>
 
-  <!-- ======================== MODAL NAVEGADOR ======================== -->
   <div id="browser-modal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-3 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-3">
@@ -783,7 +779,6 @@
     </div>
   </div>
 
-  <!-- ======================== MODAL EDITAR / CRIAR SLOT ======================== -->
   <div id="slot-modal" class="hidden fixed inset-0 z-[85] flex items-center justify-center p-3 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-3">
@@ -850,7 +845,6 @@
     </div>
   </div>
 
-  <!-- MODAL QR QUICK VIEW -->
   <div id="qr-view-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl p-5 w-full max-w-xs text-center">
       <h3 id="qr-view-title" class="text-base font-bold mb-1">QR Code</h3>
@@ -867,7 +861,6 @@
     </div>
   </div>
 
-  <!-- MODAL SIMULAR QR -->
   <div id="sim-qr-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl p-5 w-full max-w-sm">
       <div class="flex items-center justify-between mb-3">
@@ -878,7 +871,6 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIRMAR AÇÃO -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[105] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl p-5 w-full max-w-xs text-center">
       <h3 id="confirm-title" class="text-base font-bold mb-1">Confirmar</h3>
@@ -890,7 +882,6 @@
     </div>
   </div>
 
-  <!-- MODAL RENOMEAR PASTA -->
   <div id="gallery-rename-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl p-5 w-full max-w-sm">
       <div class="flex items-center justify-between mb-2">
@@ -909,7 +900,6 @@
     </div>
   </div>
 
-  <!-- MODAL LIGHTBOX -->
   <div id="gallery-lightbox" class="hidden fixed inset-0 z-[110] flex flex-col bg-black/[0.92] backdrop-blur-sm p-3">
     <div class="flex items-center justify-between gap-2 text-white mb-2 shrink-0">
       <div class="min-w-0">
@@ -958,38 +948,28 @@
       { id: 'custom', name: 'Manual', icon: '🦴' }
     ];
 
-
-    // ==================== UTILITÁRIOS v6.2 (MARCA D'ÁGUA, MIC, SALVAMENTO & RENOMEAR) ====================
     let watermarkEnabled = false;
     function setWatermarkEnabled(enabled) {
       watermarkEnabled = !!enabled;
-      document.querySelectorAll('.chk-watermark-toggle').forEach((el) => {
-        el.checked = watermarkEnabled;
-      });
+      document.querySelectorAll('.chk-watermark-toggle').forEach((el) => { el.checked = watermarkEnabled; });
     }
 
     async function toggleMicCapture(btnEl) {
       if (recMicStream) {
         recMicStream.getTracks().forEach((t) => t.stop());
-        recMicStream = null;
-        recWithMic = false;
+        recMicStream = null; recWithMic = false;
         if (btnEl) { btnEl.textContent = '🔇'; btnEl.setAttribute('aria-pressed', 'false'); }
-        showToast('Microfone desativado', 'info');
-        return;
+        showToast('Microfone desativado', 'info'); return;
       }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showToast('Microfone indisponível neste navegador.', 'error');
-        return;
-      }
+      if (!navigator.mediaDevices?.getUserMedia) { showToast('Microfone indisponível neste navegador.', 'error'); return; }
       try {
         recMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
         const hasAudio = recMicStream.getAudioTracks().length > 0;
         recWithMic = hasAudio;
         if (btnEl) { btnEl.textContent = hasAudio ? '🎙️' : '🔇'; btnEl.setAttribute('aria-pressed', hasAudio ? 'true' : 'false'); }
         showToast(hasAudio ? 'Microfone ativado e pronto! 🎙️' : 'Nenhuma faixa de áudio detectada.', hasAudio ? 'success' : 'info');
-      } catch (err) {
-        recMicStream = null;
-        recWithMic = false;
+      } catch {
+        recMicStream = null; recWithMic = false;
         if (btnEl) { btnEl.textContent = '🔇'; btnEl.setAttribute('aria-pressed', 'false'); }
         showToast('Permissão de microfone negada ou bloqueada.', 'error');
       }
@@ -997,7 +977,7 @@
 
     async function saveMediaToDevice(blob, filename) {
       const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
-      if (window.DreArNimeNative && typeof window.DreArNimeNative.saveMediaToGallery === 'function') {
+      if (window.DreArNimeNative?.saveMediaToGallery) {
         try { window.DreArNimeNative.saveMediaToGallery(filename, file.type); showToast('Salvo na galeria do aparelho!', 'success'); return; } catch {}
       }
       if (navigator.canShare?.({ files: [file] })) {
@@ -1020,12 +1000,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function setSplash(pct, text) {
@@ -1041,26 +1016,22 @@
       const el = document.createElement('div');
       const border = type === 'success' ? 'border-emerald-400' : type === 'error' ? 'border-rose-400' : 'border-pink-400/70';
       el.className = `glass-strong rounded-2xl px-4 py-2 text-xs font-bold text-center border ${border} transition-all duration-300`;
-      el.textContent = msg;
-      container.appendChild(el);
+      el.textContent = msg; container.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; setTimeout(() => el.remove(), 300); }, 3400);
     }
 
-    // ==================== DETECÇÃO ESTRITA DE APK ====================
     let previewAppMode = false;
     try { previewAppMode = localStorage.getItem('drearnime_preview_app') === '1'; } catch {}
-
     function isRealNativeAPK() {
       try {
         if (window.isDreArNimeNativeAPK === true) return true;
-        if (window.DreArNimeNative && typeof window.DreArNimeNative.isAPK === 'function' && window.DreArNimeNative.isAPK()) return true;
+        if (window.DreArNimeNative?.isAPK?.()) return true;
         if ((navigator.userAgent || '').includes('DreArNimeAPK/')) return true;
         if (new URLSearchParams(location.search).get('mode') === 'app') return true;
         if (localStorage.getItem('drearnime_preview_app') === '1') return true;
       } catch {}
       return false;
     }
-
     function applyAppModeUI() {
       const isApp = previewAppMode || isRealNativeAPK();
       document.getElementById('btn-open-apk-top').classList.toggle('hidden', isApp);
@@ -1068,11 +1039,9 @@
       document.getElementById('btn-open-browser-top').classList.toggle('hidden', !isApp);
       document.getElementById('settings-browser-card').classList.toggle('hidden', !isApp);
       document.getElementById('btn-exit-app-preview').classList.toggle('hidden', !previewAppMode);
-      const chk = document.getElementById('chk-preview-app-mode');
-      if (chk) chk.checked = previewAppMode;
+      const chk = document.getElementById('chk-preview-app-mode'); if (chk) chk.checked = previewAppMode;
     }
 
-    // ==================== AVATAR SVG (CABELO ATÉ OS OMBROS) ====================
     function makeAnimeAvatarSVG({ bg = '#FCE8F4', hair = '#F283B6', hairShade = '#D45A92', eye = '#221F4B', eyeLight = '#A78BFA', ribbon = '#F283B6', clip = '#9b72f2' } = {}) {
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1104,30 +1073,16 @@
     const NAOMI_AVATAR_SVG = makeAnimeAvatarSVG();
     const FALLBACK_AVATAR_SVG = makeAnimeAvatarSVG({ bg: '#ECEBFF', hair: '#9BA3F2', hairShade: '#6B74CC', eyeLight: '#F283B6', ribbon: '#A78BFA', clip: '#F283B6' });
 
-    // ==================== LOGO PNG & MANIFEST DINÂMICOS ====================
     function generateLogoPngDataUrl(size = 512) {
       const c = document.createElement('canvas'); c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
       const scale = (size * 0.72) / 144;
       ctx.save(); ctx.translate((size - 120 * scale) / 2, (size - 144 * scale) / 2); ctx.scale(scale, scale);
       ctx.strokeStyle = '#221F4B'; ctx.lineWidth = 11; ctx.strokeRect(10, 6, 100, 132);
       ctx.lineWidth = 9; ctx.strokeRect(28, 24, 64, 64); ctx.lineWidth = 7.5; ctx.strokeRect(46, 42, 28, 28);
       ctx.lineWidth = 4.2; ctx.lineCap = 'square';
       ctx.beginPath(); ctx.moveTo(46, 108); ctx.lineTo(57, 113.5); ctx.lineTo(46, 119); ctx.moveTo(74, 108); ctx.lineTo(63, 113.5); ctx.lineTo(74, 119); ctx.stroke();
-      ctx.restore();
-      return c.toDataURL('image/png');
-    }
-
-    function getManifestObject() {
-      return {
-        name: 'DreArNime — Dreaming with Animes in Reality', short_name: 'DreArNime', start_url: './',
-        display: 'standalone', orientation: 'portrait', background_color: '#fff0f7', theme_color: '#221F4B',
-        icons: [
-          { src: generateLogoPngDataUrl(192), sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: generateLogoPngDataUrl(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
+      ctx.restore(); return c.toDataURL('image/png');
     }
 
     function setupDynamicBranding() {
@@ -1135,13 +1090,16 @@
         const i192 = generateLogoPngDataUrl(192);
         document.getElementById('dynamic-favicon').href = i192;
         document.getElementById('dynamic-apple-icon').href = i192;
-        document.getElementById('dynamic-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(getManifestObject())], { type: 'application/json' }));
+        const manifest = {
+          name: 'DreArNime — Dreaming with Animes in Reality', short_name: 'DreArNime', start_url: './',
+          display: 'standalone', orientation: 'portrait', background_color: '#fff0f7', theme_color: '#221F4B',
+          icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: generateLogoPngDataUrl(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+        };
+        document.getElementById('dynamic-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
       } catch {}
     }
 
-    // ==================== QR RENDER ====================
     function generateQRCodeText() { return `DREARNIME:${Math.random().toString(36).slice(2, 8).toUpperCase()}`; }
-
     function renderQRToCanvas(canvasEl, text, size = 180, color = '#221F4B', withFrame = false) {
       if (!canvasEl) return;
       const ctx = canvasEl.getContext('2d');
@@ -1149,175 +1107,97 @@
         canvasEl.width = size; canvasEl.height = size;
         ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
         ctx.fillStyle = color; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('QR indisponível', size / 2, size / 2);
-        return;
+        ctx.fillText('QR indisponível', size / 2, size / 2); return;
       }
       try {
-        const qr = window.qrcode(0, 'M');
-        qr.addData(text || 'DREARNIME');
-        qr.make();
-        const count = qr.getModuleCount();
-        const pad = 12;
-        const inner = size - pad * 2;
-        const cell = inner / count;
-        const extraH = withFrame ? 36 : 0;
+        const qr = window.qrcode(0, 'M'); qr.addData(text || 'DREARNIME'); qr.make();
+        const count = qr.getModuleCount(), pad = 12, inner = size - pad * 2, cell = inner / count, extraH = withFrame ? 36 : 0;
         canvasEl.width = size; canvasEl.height = size + extraH;
         ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
-        if (withFrame) {
-          ctx.strokeStyle = color; ctx.lineWidth = 4;
-          ctx.strokeRect(4, 4, canvasEl.width - 8, canvasEl.height - 8);
-        }
+        if (withFrame) { ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.strokeRect(4, 4, canvasEl.width - 8, canvasEl.height - 8); }
         ctx.fillStyle = color;
-        for (let r = 0; r < count; r++) {
-          for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-              ctx.fillRect(Math.floor(pad + c * cell), Math.floor(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
-            }
-          }
-        }
-        if (withFrame) {
-          ctx.font = '700 15px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('DreArNime', size / 2, size + 20);
-        }
+        for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) if (qr.isDark(r, c)) ctx.fillRect(Math.floor(pad + c * cell), Math.floor(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+        if (withFrame) { ctx.font = '700 15px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('DreArNime', size / 2, size + 20); }
       } catch (e) { console.warn('Erro QR:', e); }
     }
-
     function downloadCanvasPNG(canvasEl, filename) {
       const a = document.createElement('a'); a.download = filename; a.href = canvasEl.toDataURL('image/png');
       document.body.appendChild(a); a.click(); a.remove();
     }
 
-    // ==================== INDEXEDDB v6 (COM TIMEOUT & FALLBACK) ====================
-    const DB_NAME = 'DreArNimeDB';
-    const DB_VERSION = 6;
+    const DB_NAME = 'DreArNimeDB', DB_VERSION = 6;
     let db = null;
-
     function openDBWithTimeout(timeoutMs = 2500) {
       return new Promise((resolve) => {
         let settled = false;
         const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
-        const timer = setTimeout(() => {
-          console.warn('IndexedDB timeout — usando modo memória.');
-          finish(null);
-        }, timeoutMs);
-
+        const timer = setTimeout(() => finish(null), timeoutMs);
         if (typeof indexedDB === 'undefined') { clearTimeout(timer); return finish(null); }
         try {
           const req = indexedDB.open(DB_NAME, DB_VERSION);
           req.onupgradeneeded = (e) => {
             const d = e.target.result;
-            if (!d.objectStoreNames.contains('slots')) d.createObjectStore('slots', { keyPath: 'id' });
-            if (!d.objectStoreNames.contains('models')) d.createObjectStore('models', { keyPath: 'id' });
-            if (!d.objectStoreNames.contains('textures')) d.createObjectStore('textures', { keyPath: 'slotId' });
-            if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
-            if (!d.objectStoreNames.contains('folders')) d.createObjectStore('folders', { keyPath: 'slotId' });
-            if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+            ['slots', 'models', 'textures', 'media', 'folders', 'meta'].forEach((n) => {
+              if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: n === 'textures' || n === 'folders' ? 'slotId' : n === 'meta' ? 'key' : 'id' });
+            });
           };
           req.onsuccess = (e) => { clearTimeout(timer); db = e.target.result; finish(db); };
           req.onerror = () => { clearTimeout(timer); finish(null); };
           req.onblocked = () => { clearTimeout(timer); finish(null); };
-        } catch {
-          clearTimeout(timer); finish(null);
-        }
+        } catch { clearTimeout(timer); finish(null); }
       });
     }
-
     const memStore = { slots: new Map(), models: new Map(), textures: new Map(), media: new Map(), folders: new Map(), meta: new Map() };
     const keyField = { slots: 'id', models: 'id', textures: 'slotId', media: 'id', folders: 'slotId', meta: 'key' };
-
     const idbGetAll = (name) => new Promise((res) => {
       if (!db || !db.objectStoreNames.contains(name)) return res(Array.from(memStore[name].values()));
-      try {
-        const r = db.transaction(name, 'readonly').objectStore(name).getAll();
-        r.onsuccess = () => res(r.result || []);
-        r.onerror = () => res(Array.from(memStore[name].values()));
-      } catch { res(Array.from(memStore[name].values())); }
+      try { const r = db.transaction(name, 'readonly').objectStore(name).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res(Array.from(memStore[name].values())); }
+      catch { res(Array.from(memStore[name].values())); }
     });
-
     const idbGet = (name, key) => new Promise((res) => {
       if (!db || !db.objectStoreNames.contains(name)) return res(memStore[name].get(key) || null);
-      try {
-        const r = db.transaction(name, 'readonly').objectStore(name).get(key);
-        r.onsuccess = () => res(r.result || null);
-        r.onerror = () => res(memStore[name].get(key) || null);
-      } catch { res(memStore[name].get(key) || null); }
+      try { const r = db.transaction(name, 'readonly').objectStore(name).get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(memStore[name].get(key) || null); }
+      catch { res(memStore[name].get(key) || null); }
     });
-
     const idbPut = (name, obj) => new Promise((res) => {
       if (keyField[name]) memStore[name].set(obj[keyField[name]], obj);
       if (!db || !db.objectStoreNames.contains(name)) return res(obj);
-      try {
-        const tx = db.transaction(name, 'readwrite');
-        tx.objectStore(name).put(obj);
-        tx.oncomplete = () => res(obj);
-        tx.onerror = () => res(obj);
-      } catch { res(obj); }
+      try { const tx = db.transaction(name, 'readwrite'); tx.objectStore(name).put(obj); tx.oncomplete = () => res(obj); tx.onerror = () => res(obj); }
+      catch { res(obj); }
     });
-
     const idbDelete = (name, key) => new Promise((res) => {
       memStore[name].delete(key);
       if (!db || !db.objectStoreNames.contains(name)) return res();
-      try {
-        const tx = db.transaction(name, 'readwrite');
-        tx.objectStore(name).delete(key);
-        tx.oncomplete = () => res();
-        tx.onerror = () => res();
-      } catch { res(); }
+      try { const tx = db.transaction(name, 'readwrite'); tx.objectStore(name).delete(key); tx.oncomplete = () => res(); tx.onerror = () => res(); }
+      catch { res(); }
     });
 
     function safeGetArmSpread() {
-      try { return parseFloat(localStorage.getItem('drearnime-arm-spread') || '0.14') || 0.14; }
-      catch { return 0.14; }
+      try { return parseFloat(localStorage.getItem('drearnime-arm-spread') || '0.14') || 0.14; } catch { return 0.14; }
     }
-
     function createNaomiSlot() {
       return {
-        id: 'DEMO-001',
-        name: 'Naomi-chan (Demo)',
-        author: 'DreArNime Originals',
-        code: 'DREARNIME:DEMO-001',
-        type: 'CHIBI',
-        isDemo: true,
-        favoritePose: 'neutral',
-        iconDataUrl: NAOMI_AVATAR_SVG,
-        bgDataUrl: null,
-        modelName: 'Naomi-chan (Procedural)',
-        hasModel: false,
+        id: 'DEMO-001', name: 'Naomi-chan (Demo)', author: 'DreArNime Originals', code: 'DREARNIME:DEMO-001',
+        type: 'CHIBI', isDemo: true, favoritePose: 'neutral', iconDataUrl: NAOMI_AVATAR_SVG, bgDataUrl: null,
+        modelName: 'Naomi-chan (Procedural)', hasModel: false,
         calibration: { flipForward: false, neutralArmSpread: safeGetArmSpread() },
         transform: { scale: 1, px: 0, py: 0, pz: 0, ry: 0 }
       };
     }
-
     async function migrateSlotsSafely() {
       let existing = await idbGetAll('slots');
-      for (const s of existing) {
-        if (s.id === 'DEMO-002' || s.id === 'demo-yuki' || s.id === 'demo-sakura' || /yuki-chan|sakura-chan/i.test(s.name || '')) {
-          await idbDelete('slots', s.id);
-        }
-      }
-      existing = await idbGetAll('slots');
       let hasNaomi = false;
       for (const s of existing) {
         if (s.id === 'DEMO-001') {
-          hasNaomi = true;
-          s.name = 'Naomi-chan (Demo)';
-          s.author = 'DreArNime Originals';
-          s.code = 'DREARNIME:DEMO-001';
-          s.type = 'CHIBI';
-          s.isDemo = true;
-          s.iconDataUrl = s.iconDataUrl || NAOMI_AVATAR_SVG;
+          hasNaomi = true; s.name = 'Naomi-chan (Demo)'; s.author = 'DreArNime Originals'; s.code = 'DREARNIME:DEMO-001';
+          s.type = 'CHIBI'; s.isDemo = true; s.iconDataUrl = s.iconDataUrl || NAOMI_AVATAR_SVG;
           await idbPut('slots', s);
         }
       }
-      if (!hasNaomi) {
-        const naomi = createNaomiSlot();
-        await idbPut('slots', naomi);
-        existing.unshift(naomi);
-      }
+      if (!hasNaomi) { const naomi = createNaomiSlot(); await idbPut('slots', naomi); existing.unshift(naomi); }
       return existing;
     }
 
-    // ==================== TEMA ====================
     function applyTheme(dark) {
       document.body.classList.toggle('dark', dark);
       document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
@@ -1326,8 +1206,7 @@
     }
 
     // ==================== ESTADO GLOBAL ====================
-    let slots = [createNaomiSlot()];
-    let activeSlotId = 'DEMO-001';
+    let slots = [createNaomiSlot()], activeSlotId = 'DEMO-001';
     let arCameraStream = null, arFacingMode = 'environment', isCameraBgMode = false;
     let qrCameraStream = null, qrScanRaf = null, deferredInstallPrompt = null;
 
@@ -1335,30 +1214,27 @@
     let characterRoot = null, characterWrapper = null, shadowRingGroup = null, shadowDisc = null, outerRing = null, xrReticle = null;
     let webglReady = false;
 
-    let currentModelObj = null, currentVRM = null;
-    let modelHeight = 1.6, baseFloorY = 0;
+    // Estado WebXR Hit-Test
+    let xrSession = null;
+    let xrHitTestSource = null;
+    let xrLocalSpace = null;
+    let xrViewerSpace = null;
+    let xrPlaced = false;
+    let xrController = null;
+
+    let currentModelObj = null, currentVRM = null, modelHeight = 1.6, baseFloorY = 0;
     let mixer = null, currentActions = [], activeAction = null;
     let animPlaying = true, poseSource = 'drearnime', activePoseId = 'neutral';
-    let anchorLocked = false, placeMode = false, showAnchorRing = true, hideRingOnCapture = true, gyroEnabled = false;
-    let gyroBaseAlpha = null;
+    let anchorLocked = false, placeMode = false, showAnchorRing = true, hideRingOnCapture = true, gyroEnabled = false, gyroBaseAlpha = null;
     let runPhase = 0, jumpTime = 0;
 
-    let activeObjectUrls = [];
-    let editTexPreviewUrls = [];
-    let loadedTexturesMap = new Map();
-    let detectedMaterials = [];
+    let activeObjectUrls = [], editTexPreviewUrls = [], loadedTexturesMap = new Map(), detectedMaterials = [];
     const texOpts = { flipY: true, doubleSide: true, alphaTest: false, alphaThreshold: 0.35 };
     const calib = { flipForward: false, neutralArmSpread: safeGetArmSpread() };
     const manual = { spinePitch: 0, headPitch: 0, lArmPitch: 0, rArmPitch: 0, lElbowBend: 0, rElbowBend: 0, lHipFlex: 0, rHipFlex: 0, lKneeBend: 0, rKneeBend: 0 };
-
     let rig = { type: 'none', count: 0, bones: {}, restLocalQuat: {}, restLocalDir: {}, restHipsLocalPos: null };
-    const clock = new THREE.Clock();
-    const DEG = Math.PI / 180;
-    const raycaster = new THREE.Raycaster();
-    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    const pointerNDC = new THREE.Vector2();
-    const hitPoint = new THREE.Vector3();
-
+    const clock = new THREE.Clock(), DEG = Math.PI / 180;
+    const raycaster = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pointerNDC = new THREE.Vector2(), hitPoint = new THREE.Vector3();
     const canvas = document.getElementById('three-canvas');
 
     function initThreeStage() {
@@ -1373,9 +1249,7 @@
         camera.position.set(0, 1.15, 3.15);
 
         controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.08;
-        controls.target.set(0, 0.8, 0);
+        controls.enableDamping = true; controls.dampingFactor = 0.08; controls.target.set(0, 0.8, 0);
 
         scene.add(new THREE.AmbientLight(0xffffff, 0.75));
         scene.add(new THREE.HemisphereLight(0xfff6fb, 0xc8d2ff, 1.15));
@@ -1383,31 +1257,27 @@
         const backLight = new THREE.DirectionalLight(0xffeaf6, 0.85); backLight.position.set(-2.5, 2.5, -3.5); scene.add(backLight);
 
         shadowRingGroup = new THREE.Group();
-        shadowDisc = new THREE.Mesh(
-          new THREE.CircleGeometry(0.42, 48),
-          new THREE.MeshBasicMaterial({ color: 0x221f4b, transparent: true, opacity: 0.28, depthWrite: false })
-        );
+        shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.42, 48), new THREE.MeshBasicMaterial({ color: 0x221f4b, transparent: true, opacity: 0.28, depthWrite: false }));
         shadowDisc.rotation.x = -Math.PI / 2; shadowDisc.position.y = 0.005; shadowRingGroup.add(shadowDisc);
-        outerRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.43, 0.49, 48),
-          new THREE.MeshBasicMaterial({ color: 0xf283b6, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
-        );
+        outerRing = new THREE.Mesh(new THREE.RingGeometry(0.43, 0.49, 48), new THREE.MeshBasicMaterial({ color: 0xf283b6, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
         outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.008; shadowRingGroup.add(outerRing);
         scene.add(shadowRingGroup);
 
-        xrReticle = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.16, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf283b6, side: THREE.DoubleSide }));
-        xrReticle.matrixAutoUpdate = false; xrReticle.visible = false; scene.add(xrReticle);
+        // Retículo WebXR (anel rosa que acompanha o chão real detectado pelo ARCore)
+        xrReticle = new THREE.Mesh(
+          new THREE.RingGeometry(0.18, 0.24, 48).rotateX(-Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: 0xf283b6, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+        );
+        xrReticle.matrixAutoUpdate = false;
+        xrReticle.visible = false;
+        scene.add(xrReticle);
 
-        characterRoot = new THREE.Group();
-        scene.add(characterRoot);
-        characterWrapper = new THREE.Group();
-        characterRoot.add(characterWrapper);
+        characterRoot = new THREE.Group(); scene.add(characterRoot);
+        characterWrapper = new THREE.Group(); characterRoot.add(characterWrapper);
 
-        webglReady = true;
-        resizeRenderer();
+        webglReady = true; resizeRenderer();
       } catch (err) {
-        console.warn('WebGL indisponível:', err);
-        webglReady = false;
+        console.warn('WebGL indisponível:', err); webglReady = false;
         document.getElementById('webgl-fallback-banner').classList.remove('hidden');
       }
     }
@@ -1416,16 +1286,122 @@
       if (!webglReady || !renderer || !camera) return;
       const st = document.getElementById('ar-stage');
       const w = st.clientWidth || window.innerWidth, h = st.clientHeight || window.innerHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     window.addEventListener('resize', resizeRenderer);
 
+    // ==================== WEBXR HIT-TEST COMPLETO ====================
+    async function startWebXRSession() {
+      if (xrSession) {
+        await xrSession.end();
+        return;
+      }
+      if (!webglReady || !renderer) {
+        showToast('WebGL indisponível para WebXR.', 'error'); return;
+      }
+      if (!navigator.xr || typeof navigator.xr.isSessionSupported !== 'function') {
+        showToast('WebXR indisponível neste navegador. Use a Câmera AR.', 'info'); return;
+      }
+      try {
+        const supported = await navigator.xr.isSessionSupported('immersive-ar');
+        if (!supported) {
+          showToast('ARCore / WebXR não suportado neste dispositivo.', 'info'); return;
+        }
+        const session = await navigator.xr.requestSession('immersive-ar', {
+          requiredFeatures: ['hit-test'],
+          optionalFeatures: ['dom-overlay'],
+          domOverlay: { root: document.body }
+        });
+
+        xrSession = session;
+        xrPlaced = false;
+        if (controls) controls.enabled = false;
+
+        // Oculta vídeo 2D e fundo padrão para a câmera real do WebXR aparecer por trás
+        isCameraBgMode = false;
+        if (arCameraStream) { arCameraStream.getTracks().forEach((t) => t.stop()); arCameraStream = null; }
+        videoEl.classList.add('hidden');
+        bgImgEl.classList.add('hidden');
+        document.getElementById('anime-default-bg').style.opacity = '0';
+        scene.background = null;
+
+        renderer.xr.setReferenceSpaceType('local');
+        await renderer.xr.setSession(session);
+
+        xrViewerSpace = await session.requestReferenceSpace('viewer');
+        xrLocalSpace = await session.requestReferenceSpace('local');
+        xrHitTestSource = await session.requestHitTestSource({ space: xrViewerSpace });
+
+        // Esconde a personagem até o usuário tocar no círculo no chão
+        characterRoot.visible = false;
+        shadowRingGroup.visible = false;
+        xrReticle.visible = false;
+
+        // Configura o toque na tela (evento select do WebXR)
+        xrController = renderer.xr.getController(0);
+        const onSelect = () => {
+          if (xrPlaced) return;
+          if (!xrReticle.visible) return;
+
+          const pos = new THREE.Vector3();
+          const quat = new THREE.Quaternion();
+          const scale = new THREE.Vector3();
+          xrReticle.matrix.decompose(pos, quat, scale);
+
+          characterRoot.position.copy(pos);
+          // Mantém a personagem em pé olhando para a câmera no momento de fixar
+          const camPos = new THREE.Vector3();
+          camera.getWorldPosition(camPos);
+          characterRoot.rotation.set(0, Math.atan2(camPos.x - pos.x, camPos.z - pos.z), 0);
+          characterRoot.visible = true;
+
+          if (showAnchorRing) {
+            shadowRingGroup.position.copy(pos);
+            shadowRingGroup.visible = true;
+          }
+
+          xrPlaced = true;
+          xrReticle.visible = false;
+          document.getElementById('xr-banner-text').textContent = '✓ Fixada! Mova a câmera para ver em volta';
+          document.getElementById('btn-xr-reposition').classList.remove('hidden');
+          showToast('Personagem fixada no ambiente! Move em volta dela 🎯', 'success');
+        };
+        xrController.addEventListener('select', onSelect);
+
+        // UI do banner WebXR ativo
+        document.getElementById('drawer-anchor').classList.add('hidden');
+        document.getElementById('xr-banner-text').textContent = '🌐 Aponte para o chão e toque no círculo para fixar';
+        document.getElementById('btn-xr-reposition').classList.add('hidden');
+        document.getElementById('xr-active-banner').classList.remove('hidden');
+        document.getElementById('webxr-status-text').textContent = 'AR Real ativo — toque para sair';
+
+        session.addEventListener('end', () => {
+          if (xrController) xrController.removeEventListener('select', onSelect);
+          if (xrHitTestSource) { try { xrHitTestSource.cancel(); } catch {} xrHitTestSource = null; }
+          xrSession = null;
+          xrLocalSpace = null;
+          xrViewerSpace = null;
+          xrPlaced = false;
+          xrReticle.visible = false;
+          characterRoot.visible = true;
+          shadowRingGroup.visible = showAnchorRing;
+          document.getElementById('anime-default-bg').style.opacity = '';
+          document.getElementById('xr-active-banner').classList.add('hidden');
+          document.getElementById('webxr-status-text').textContent = 'Suporte ARCore disponível ✓';
+          if (controls) controls.enabled = !anchorLocked;
+          const activeSlot = slots.find((s) => s.id === activeSlotId);
+          applyTransformUI(activeSlot?.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 });
+          showToast('Sessão WebXR encerrada.', 'info');
+        });
+      } catch (err) {
+        console.error('Erro WebXR:', err);
+        showToast('Erro ao iniciar WebXR AR: ' + (err?.message || err), 'error');
+      }
+    }
+
     // ==================== NAOMI-CHAN 3D ====================
     function buildNaomiChan3D() {
-      const root = new THREE.Group();
-      root.name = 'NaomiChanProcedural';
-
+      const root = new THREE.Group(); root.name = 'NaomiChanProcedural';
       const skin = new THREE.MeshStandardMaterial({ color: 0xffece2, roughness: 0.76, metalness: 0.0 });
       const navy = new THREE.MeshStandardMaterial({ color: 0x221f4b, roughness: 0.68, metalness: 0.0 });
       const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.0 });
@@ -1440,100 +1416,52 @@
       const hips = new THREE.Group(); hips.name = 'hips'; hips.position.y = 0.56; root.add(hips);
       const spine = new THREE.Group(); spine.name = 'spine'; hips.add(spine);
       const chest = new THREE.Group(); chest.name = 'chest'; chest.position.y = 0.16; spine.add(chest);
-
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.175, 0.30, 24), white);
-      torso.position.y = 0.04; chest.add(torso);
-
-      // Pescoço limpo entrando na base da cabeça
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.175, 0.30, 24), white); torso.position.y = 0.04; chest.add(torso);
       const neck = new THREE.Group(); neck.name = 'neck'; neck.position.y = 0.19; chest.add(neck);
-      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.084, 0.18, 24), skin);
-      neckMesh.position.y = 0.07; neck.add(neckMesh);
-
-      // Gola marinheiro aberta (openEnded: true)
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.084, 0.18, 24), skin); neckMesh.position.y = 0.07; neck.add(neckMesh);
       const collarMat = navy.clone(); collarMat.side = THREE.DoubleSide;
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.192, 0.09, 28, 1, true), collarMat);
-      collar.position.y = 0.21; chest.add(collar);
-      const collarTopTrim = new THREE.Mesh(new THREE.TorusGeometry(0.144, 0.013, 10, 32), white);
-      collarTopTrim.rotation.x = Math.PI / 2; collarTopTrim.position.y = 0.255; chest.add(collarTopTrim);
-      const collarBotTrim = new THREE.Mesh(new THREE.TorusGeometry(0.192, 0.009, 10, 32), white);
-      collarBotTrim.rotation.x = Math.PI / 2; collarBotTrim.position.y = 0.166; chest.add(collarBotTrim);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.192, 0.09, 28, 1, true), collarMat); collar.position.y = 0.21; chest.add(collar);
+      const collarTopTrim = new THREE.Mesh(new THREE.TorusGeometry(0.144, 0.013, 10, 32), white); collarTopTrim.rotation.x = Math.PI / 2; collarTopTrim.position.y = 0.255; chest.add(collarTopTrim);
+      const collarBotTrim = new THREE.Mesh(new THREE.TorusGeometry(0.192, 0.009, 10, 32), white); collarBotTrim.rotation.x = Math.PI / 2; collarBotTrim.position.y = 0.166; chest.add(collarBotTrim);
 
-      // Laço frontal
       const bow = new THREE.Group(); bow.position.set(0, 0.145, 0.186);
-      const bowGem = new THREE.Mesh(new THREE.SphereGeometry(0.030, 12, 10), sakura);
+      bow.add(new THREE.Mesh(new THREE.SphereGeometry(0.030, 12, 10), sakura));
       const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.068, 12), sakura); bowL.rotation.z = Math.PI / 2; bowL.position.x = -0.04;
       const bowR = bowL.clone(); bowR.rotation.z = -Math.PI / 2; bowR.position.x = 0.04;
-      bow.add(bowGem, bowL, bowR); chest.add(bow);
+      bow.add(bowL, bowR); chest.add(bow);
 
-      // Saia plissada
-      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.26, 28), navy);
-      skirt.position.y = 0.02; spine.add(skirt);
-
-      // Cabeça
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.26, 28), navy); skirt.position.y = 0.02; spine.add(skirt);
       const head = new THREE.Group(); head.name = 'head'; head.position.y = 0.12; neck.add(head);
       const R = 0.22;
-      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 28), skin);
-      headMesh.position.y = 0.21; head.add(headMesh);
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 28), skin); headMesh.position.y = 0.21; head.add(headMesh);
 
-      // Cabelo 3D unificado e fechado com os eixos corretos do Three.js
       const hairGroup = new THREE.Group(); hairGroup.position.y = 0.21; head.add(hairGroup);
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat);
-      hairGroup.add(dome);
-      const backCap = new THREE.Mesh(new THREE.SphereGeometry(R * 1.075, 28, 18, Math.PI * 0.94, Math.PI * 1.12, Math.PI * 0.30, Math.PI * 0.46), hairMat);
-      hairGroup.add(backCap);
-      const profileBottomToTop = [
-        new THREE.Vector2(R * 1.04, -0.29),
-        new THREE.Vector2(R * 1.10, -0.20),
-        new THREE.Vector2(R * 1.08, -0.06),
-        new THREE.Vector2(R * 1.06, 0.04)
-      ];
-      const backSkirt = new THREE.Mesh(new THREE.LatheGeometry(profileBottomToTop, 28, Math.PI * 0.44, Math.PI * 1.12), hairMat);
-      hairGroup.add(backSkirt);
-      const bangs = new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 24, 12, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.32, Math.PI * 0.14), hairMat);
-      hairGroup.add(bangs);
+      hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat));
+      hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.075, 28, 18, Math.PI * 0.94, Math.PI * 1.12, Math.PI * 0.30, Math.PI * 0.46), hairMat));
+      const profileBottomToTop = [new THREE.Vector2(R * 1.04, -0.29), new THREE.Vector2(R * 1.10, -0.20), new THREE.Vector2(R * 1.08, -0.06), new THREE.Vector2(R * 1.06, 0.04)];
+      hairGroup.add(new THREE.Mesh(new THREE.LatheGeometry(profileBottomToTop, 28, Math.PI * 0.44, Math.PI * 1.12), hairMat));
+      hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 24, 12, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.32, Math.PI * 0.14), hairMat));
       [-1, 1].forEach((side) => {
         const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.25, 8, 14), hairMat);
-        lock.position.set(side * R * 0.92, -0.14, 0.06);
-        lock.rotation.z = side * -0.06;
-        hairGroup.add(lock);
+        lock.position.set(side * R * 0.92, -0.14, 0.06); lock.rotation.z = side * -0.06; hairGroup.add(lock);
       });
       const clip = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.025, 0.022), lavender);
-      clip.position.set(-0.13, 0.13, 0.19); clip.rotation.z = 0.32; clip.rotation.y = -0.48;
-      hairGroup.add(clip);
+      clip.position.set(-0.13, 0.13, 0.19); clip.rotation.z = 0.32; clip.rotation.y = -0.48; hairGroup.add(clip);
 
-      // Rosto 100% livre
       const face = new THREE.Group(); face.position.set(0, 0.21, 0); head.add(face);
       [-1, 1].forEach((side) => {
         const eyeBase = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 14), eyeMat);
-        eyeBase.scale.set(0.86, 1.12, 0.42);
-        eyeBase.position.set(side * 0.082, -0.015, R - 0.012);
-        face.add(eyeBase);
-
+        eyeBase.scale.set(0.86, 1.12, 0.42); eyeBase.position.set(side * 0.082, -0.015, R - 0.012); face.add(eyeBase);
         const iris = new THREE.Mesh(new THREE.SphereGeometry(0.029, 14, 12), irisMat);
-        iris.scale.set(0.85, 0.92, 0.38);
-        iris.position.set(side * 0.082, -0.030, R - 0.002);
-        face.add(iris);
-
+        iris.scale.set(0.85, 0.92, 0.38); iris.position.set(side * 0.082, -0.030, R - 0.002); face.add(iris);
         const shine = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), shineMat);
-        shine.scale.set(1, 1, 0.4);
-        shine.position.set(side * 0.082 + 0.012, 0.006, R + 0.006);
-        face.add(shine);
-
+        shine.scale.set(1, 1, 0.4); shine.position.set(side * 0.082 + 0.012, 0.006, R + 0.006); face.add(shine);
         const blush = new THREE.Mesh(new THREE.CircleGeometry(0.031, 16), blushMat);
-        blush.scale.set(1.25, 0.65, 1);
-        blush.position.set(side * 0.128, -0.064, R - 0.046);
-        blush.rotation.y = side * 0.62;
-        face.add(blush);
+        blush.scale.set(1.25, 0.65, 1); blush.position.set(side * 0.128, -0.064, R - 0.046); blush.rotation.y = side * 0.62; face.add(blush);
       });
-
-      const smileCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.024, -0.088, R - 0.016),
-        new THREE.Vector3(0, -0.100, R - 0.010),
-        new THREE.Vector3(0.024, -0.088, R - 0.016)
-      ]);
+      const smileCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.024, -0.088, R - 0.016), new THREE.Vector3(0, -0.100, R - 0.010), new THREE.Vector3(0.024, -0.088, R - 0.016)]);
       face.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 12, 0.0055, 8, false), eyeMat));
 
-      // Braços
       const makeArm = (sideName, sign) => {
         const ua = new THREE.Group(); ua.name = `${sideName}UpperArm`; ua.position.set(sign * 0.17, 0.15, 0); chest.add(ua);
         ua.add(new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), skin));
@@ -1545,7 +1473,6 @@
       };
       makeArm('left', 1); makeArm('right', -1);
 
-      // Pernas
       const makeLeg = (sideName, sign) => {
         const ul = new THREE.Group(); ul.name = `${sideName}UpperLeg`; ul.position.set(sign * 0.092, -0.02, 0); hips.add(ul);
         const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.047, 0.24, 16), skin); tMesh.position.y = -0.12; ul.add(tMesh);
@@ -1556,11 +1483,9 @@
         const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.054, 14, 12), navy); shoe.scale.set(0.86, 0.62, 1.38); shoe.position.set(0, -0.015, 0.022); foot.add(shoe);
       };
       makeLeg('left', 1); makeLeg('right', -1);
-
       return root;
     }
 
-    // ==================== DETECÇÃO DE OSSOS & SOLVER ====================
     const BONE_ALIASES = {
       hips: ['hips', 'hip', 'pelvis', 'mixamorighips', 'jbipchips', '下半身'],
       spine: ['spine', 'mixamorigspine', 'jbipcspine', 'torso'],
@@ -1596,14 +1521,12 @@
     function inspectSkeleton(rootObj, vrm = null) {
       rig = { type: 'none', count: 0, bones: {}, restLocalQuat: {}, restLocalDir: {}, restHipsLocalPos: null };
       if (!rootObj) { updateRigBadge('Nenhum', 0); return; }
-
       if (vrm?.humanoid) {
         try { vrm.humanoid.autoUpdateHumanBones = false; } catch {}
         Object.keys(BONE_ALIASES).forEach((k) => { const n = vrm.humanoid.getRawBoneNode?.(k); if (n) rig.bones[k] = n; });
         rig.type = 'VRM';
       } else {
-        const nodes = [];
-        rootObj.traverse((o) => { if (o.isBone || o.name) nodes.push(o); });
+        const nodes = []; rootObj.traverse((o) => { if (o.isBone || o.name) nodes.push(o); });
         for (const [std, aliases] of Object.entries(BONE_ALIASES)) {
           let f = nodes.find((o) => o.isBone && aliases.includes(cleanName(o.name)));
           if (!f) f = nodes.find((o) => aliases.includes(cleanName(o.name)));
@@ -1612,25 +1535,19 @@
         }
         rig.type = rootObj.name === 'NaomiChanProcedural' ? 'Naomi-chan' : (Object.keys(rig.bones).length ? 'Auto-Rig' : 'none');
       }
-
       if (characterRoot) characterRoot.updateMatrixWorld(true);
-      const cwq = new THREE.Quaternion();
-      if (characterWrapper) characterWrapper.getWorldQuaternion(cwq);
-
+      const cwq = new THREE.Quaternion(); if (characterWrapper) characterWrapper.getWorldQuaternion(cwq);
       if (rig.bones.hips) rig.restHipsLocalPos = rig.bones.hips.position.clone();
       for (const [k, b] of Object.entries(rig.bones)) {
         rig.restLocalQuat[k] = b.quaternion.clone();
         const bWorldQ = b.getWorldQuaternion(new THREE.Quaternion());
-        let dirWorld = null;
-        const ck = CHILD_KEY[k];
+        let dirWorld = null; const ck = CHILD_KEY[k];
         if (ck && rig.bones[ck]) {
           const v = rig.bones[ck].getWorldPosition(new THREE.Vector3()).sub(b.getWorldPosition(new THREE.Vector3()));
           if (v.lengthSq() > 1e-6) dirWorld = v.normalize();
         }
         if (!dirWorld && DEF_DIR[k]) {
-          dirWorld = (rig.type === 'Naomi-chan' && k.includes('Arm'))
-            ? new THREE.Vector3(0, -1, 0).applyQuaternion(cwq)
-            : DEF_DIR[k].clone().applyQuaternion(cwq);
+          dirWorld = (rig.type === 'Naomi-chan' && k.includes('Arm')) ? new THREE.Vector3(0, -1, 0).applyQuaternion(cwq) : DEF_DIR[k].clone().applyQuaternion(cwq);
         }
         if (dirWorld) rig.restLocalDir[k] = dirWorld.clone().applyQuaternion(bWorldQ.clone().invert()).normalize();
       }
@@ -1640,36 +1557,24 @@
     }
 
     const _vDir = new THREE.Vector3(), _pWQ = new THREE.Quaternion(), _bWQ = new THREE.Quaternion(), _bWD = new THREE.Vector3(), _dWQ = new THREE.Quaternion(), _tWQ = new THREE.Quaternion(), _tLQ = new THREE.Quaternion(), _eT = new THREE.Euler(), _qM = new THREE.Quaternion();
-
     function applyBoneDir(key, dx, dy, dz, alpha, extraPitch, cwq) {
       const b = rig.bones[key], rld = rig.restLocalDir[key], rlq = rig.restLocalQuat[key];
       if (!b || !rld || !rlq) return;
-      const fwd = calib.flipForward ? -1 : 1;
-      _vDir.set(dx, dy, dz * fwd);
-      if (_vDir.lengthSq() < 1e-6) return;
-      _vDir.normalize();
-      if (cwq) _vDir.applyQuaternion(cwq);
+      const fwd = calib.flipForward ? -1 : 1; _vDir.set(dx, dy, dz * fwd);
+      if (_vDir.lengthSq() < 1e-6) return; _vDir.normalize(); if (cwq) _vDir.applyQuaternion(cwq);
       if (b.parent) { b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_pWQ); } else _pWQ.identity();
-      _bWQ.copy(_pWQ).multiply(rlq);
-      _bWD.copy(rld).applyQuaternion(_bWQ).normalize();
-      _dWQ.setFromUnitVectors(_bWD, _vDir);
-      _tWQ.copy(_dWQ).multiply(_bWQ);
-      _tLQ.copy(_pWQ).invert().multiply(_tWQ);
+      _bWQ.copy(_pWQ).multiply(rlq); _bWD.copy(rld).applyQuaternion(_bWQ).normalize();
+      _dWQ.setFromUnitVectors(_bWD, _vDir); _tWQ.copy(_dWQ).multiply(_bWQ); _tLQ.copy(_pWQ).invert().multiply(_tWQ);
       if (extraPitch !== 0) { _eT.set(extraPitch * fwd, 0, 0); _qM.setFromEuler(_eT); _tLQ.multiply(_qM); }
       if (alpha >= 0.999) b.quaternion.copy(_tLQ); else b.quaternion.slerp(_tLQ, alpha);
       b.updateWorldMatrix(false, true);
     }
-
     function applyBoneEuler(key, rx, ry, rz, alpha) {
-      const b = rig.bones[key], rlq = rig.restLocalQuat[key];
-      if (!b || !rlq) return;
-      const fwd = calib.flipForward ? -1 : 1;
-      _eT.set(rx * fwd, ry, rz * fwd); _qM.setFromEuler(_eT);
-      _tLQ.copy(rlq).multiply(_qM);
+      const b = rig.bones[key], rlq = rig.restLocalQuat[key]; if (!b || !rlq) return;
+      const fwd = calib.flipForward ? -1 : 1; _eT.set(rx * fwd, ry, rz * fwd); _qM.setFromEuler(_eT); _tLQ.copy(rlq).multiply(_qM);
       if (alpha >= 0.999) b.quaternion.copy(_tLQ); else b.quaternion.slerp(_tLQ, alpha);
       b.updateWorldMatrix(false, true);
     }
-
     function setRootBounce(yOff) {
       if (!characterWrapper) return;
       characterWrapper.position.y = baseFloorY + yOff;
@@ -1679,133 +1584,42 @@
         shadowDisc.material.opacity = THREE.MathUtils.clamp(0.28 - yOff * 0.14, 0.08, 0.28);
       }
     }
-
     function applyPoseToRig(poseId, t, dt = 0.016, snap = false) {
       if (!currentModelObj || !characterWrapper) return;
       const alpha = snap ? 1.0 : THREE.MathUtils.clamp(dt * 12, 0.05, 0.35);
       const spread = calib.neutralArmSpread ?? 0.14;
       const breath = Math.sin(t * 2.1), sway = Math.sin(t * 1.15);
-
-      let hipsY = 0, bounceY = 0;
-      let spP = breath * 0.018, spY = sway * 0.015, spR = 0;
-      let hdP = -breath * 0.014, hdY = sway * 0.03, hdR = 0;
-      let lUA = [spread, -1.0, 0.03], lLA = [spread * 0.55, -0.99, 0.13];
-      let rUA = [-spread, -1.0, 0.03], rLA = [-spread * 0.55, -0.99, 0.13];
-      let lUL = [0.04, -1.0, 0.0], lLL = [0.03, -1.0, -0.02];
-      let rUL = [-0.04, -1.0, 0.0], rLL = [-0.03, -1.0, -0.02];
+      let hipsY = 0, bounceY = 0, spP = breath * 0.018, spY = sway * 0.015, spR = 0, hdP = -breath * 0.014, hdY = sway * 0.03, hdR = 0;
+      let lUA = [spread, -1.0, 0.03], lLA = [spread * 0.55, -0.99, 0.13], rUA = [-spread, -1.0, 0.03], rLA = [-spread * 0.55, -0.99, 0.13];
+      let lUL = [0.04, -1.0, 0.0], lLL = [0.03, -1.0, -0.02], rUL = [-0.04, -1.0, 0.0], rLL = [-0.03, -1.0, -0.02];
 
       switch (poseId) {
-        case 'handsUp':
-          spP = -0.08; hdP = -0.14; bounceY = Math.max(0, Math.sin(t * 3.0)) * 0.025;
-          lUA = [0.34, 0.92, 0.12]; lLA = [0.22, 0.97, 0.16];
-          rUA = [-0.34, 0.92, 0.12]; rLA = [-0.22, 0.97, 0.16];
-          break;
-        case 'wave': {
-          const w = Math.sin(t * 6.5) * 0.28;
-          hdR = 0.09; rUA = [-0.55, 0.80, 0.18]; rLA = [-0.20 + w, 0.95, 0.22];
-          break;
-        }
-        case 'crouch':
-          hipsY = -0.34 * modelHeight * 0.52; spP = 0.36; hdP = -0.26;
-          lUL = [0.16, -0.45, 0.88]; lLL = [0.06, -0.78, -0.62];
-          rUL = [-0.16, -0.45, 0.88]; rLL = [-0.06, -0.78, -0.62];
-          lUA = [0.24, -0.62, 0.72]; lLA = [0.08, -0.82, 0.52];
-          rUA = [-0.24, -0.62, 0.72]; rLA = [-0.08, -0.82, 0.52];
-          break;
-        case 'run': {
-          runPhase += dt * 9.5;
-          const s = Math.sin(runPhase), c = Math.cos(runPhase);
-          bounceY = Math.abs(s) * 0.065; spP = 0.26 + Math.abs(c) * 0.04; spY = -s * 0.18; hdP = -0.22;
-          const lTZ = s * 0.85 + 0.12, rTZ = -s * 0.85 + 0.12;
-          lUL = [0.06, -Math.max(0.35, 1 - Math.abs(lTZ) * 0.48), lTZ];
-          rUL = [-0.06, -Math.max(0.35, 1 - Math.abs(rTZ) * 0.48), rTZ];
-          lLL = [0.04, -0.78, -Math.max(0.28, 0.65 - s * 0.42)];
-          rLL = [-0.04, -0.78, -Math.max(0.28, 0.65 + s * 0.42)];
-          lUA = [0.18, -0.68, -s * 0.72]; rUA = [-0.18, -0.68, s * 0.72];
-          lLA = [-0.08, Math.max(-0.22, -0.05 - s * 0.4), 0.94];
-          rLA = [0.08, Math.max(-0.22, -0.05 + s * 0.4), 0.94];
-          break;
-        }
-        case 'jump': {
-          jumpTime = (jumpTime + dt) % 1.05;
-          const p = jumpTime / 1.05;
-          if (p < 0.22) {
-            const k = p / 0.22; hipsY = -0.18 * modelHeight * 0.35 * Math.sin(k * Math.PI); spP = 0.22 * Math.sin(k * Math.PI);
-            lUL = [0.12, -0.68, 0.62 * k]; lLL = [0.05, -0.82, -0.52 * k];
-            rUL = [-0.12, -0.68, 0.62 * k]; rLL = [-0.05, -0.82, -0.52 * k];
-          } else if (p < 0.76) {
-            const air = (p - 0.22) / 0.54; bounceY = Math.sin(air * Math.PI) * 0.46; spP = -0.08; hdP = -0.10;
-            lUA = [0.36, 0.85, 0.16]; lLA = [0.22, 0.96, 0.18];
-            rUA = [-0.36, 0.85, 0.16]; rLA = [-0.22, 0.96, 0.18];
-            lUL = [0.09, -0.76, 0.55 * Math.sin(air * Math.PI)]; lLL = [0.05, -0.78, -0.58 * Math.sin(air * Math.PI)];
-          } else {
-            const land = (p - 0.76) / 0.24, d = Math.sin(land * Math.PI);
-            hipsY = -0.12 * modelHeight * 0.32 * d; spP = 0.18 * d;
-          }
-          break;
-        }
-        case 'sit':
-          hipsY = -0.30 * modelHeight * 0.48; spP = 0.06;
-          lUL = [0.10, -0.05, 0.99]; lLL = [0.04, -1.0, 0.02];
-          rUL = [-0.10, -0.05, 0.99]; rLL = [-0.04, -1.0, 0.02];
-          lUA = [0.16, -0.82, 0.52]; lLA = [-0.18, -0.18, 0.96];
-          rUA = [-0.16, -0.82, 0.52]; rLA = [0.18, -0.18, 0.96];
-          break;
-        case 'handsHips':
-          lUA = [0.76, -0.62, 0.08]; lLA = [-0.62, -0.68, 0.28];
-          rUA = [-0.76, -0.62, 0.08]; rLA = [0.62, -0.68, 0.28];
-          break;
-        case 'peace':
-          hdR = -0.11; lUA = [0.42, 0.25, 0.82]; lLA = [0.18, 0.88, 0.42];
-          break;
-        case 'salute':
-          rUA = [-0.58, 0.15, 0.78]; rLA = [0.46, 0.84, 0.26];
-          break;
-        case 'think':
-          hdR = 0.12; hdP = -0.08;
-          rUA = [-0.30, -0.45, 0.82]; rLA = [0.35, 0.75, 0.45];
-          lUA = [0.36, -0.78, 0.50]; lLA = [-0.75, 0.16, 0.44];
-          break;
-        case 'dance': {
-          const d = Math.sin(t * 4.5);
-          bounceY = Math.abs(d) * 0.04; spR = d * 0.08; hdR = -d * 0.10;
-          lUA = [0.65, d * 0.65, 0.25]; rUA = [-0.65, -d * 0.65, 0.25];
-          break;
-        }
-        case 'stretch':
-          spP = -0.12; hdP = -0.18;
-          lUA = [0.22, 0.96, 0.08]; lLA = [0.10, 0.99, 0.08];
-          rUA = [-0.22, 0.96, 0.08]; rLA = [-0.10, 0.99, 0.08];
-          break;
-        case 'bow':
-          spP = 0.55; hdP = 0.18;
-          lUA = [0.14, -0.92, 0.35]; rUA = [-0.14, -0.92, 0.35];
-          break;
+        case 'handsUp': spP = -0.08; hdP = -0.14; bounceY = Math.max(0, Math.sin(t * 3.0)) * 0.025; lUA = [0.34, 0.92, 0.12]; lLA = [0.22, 0.97, 0.16]; rUA = [-0.34, 0.92, 0.12]; rLA = [-0.22, 0.97, 0.16]; break;
+        case 'wave': { const w = Math.sin(t * 6.5) * 0.28; hdR = 0.09; rUA = [-0.55, 0.80, 0.18]; rLA = [-0.20 + w, 0.95, 0.22]; break; }
+        case 'crouch': hipsY = -0.34 * modelHeight * 0.52; spP = 0.36; hdP = -0.26; lUL = [0.16, -0.45, 0.88]; lLL = [0.06, -0.78, -0.62]; rUL = [-0.16, -0.45, 0.88]; rLL = [-0.06, -0.78, -0.62]; lUA = [0.24, -0.62, 0.72]; lLA = [0.08, -0.82, 0.52]; rUA = [-0.24, -0.62, 0.72]; rLA = [-0.08, -0.82, 0.52]; break;
+        case 'run': { runPhase += dt * 9.5; const s = Math.sin(runPhase), c = Math.cos(runPhase); bounceY = Math.abs(s) * 0.065; spP = 0.26 + Math.abs(c) * 0.04; spY = -s * 0.18; hdP = -0.22; const lTZ = s * 0.85 + 0.12, rTZ = -s * 0.85 + 0.12; lUL = [0.06, -Math.max(0.35, 1 - Math.abs(lTZ) * 0.48), lTZ]; rUL = [-0.06, -Math.max(0.35, 1 - Math.abs(rTZ) * 0.48), rTZ]; lLL = [0.04, -0.78, -Math.max(0.28, 0.65 - s * 0.42)]; rLL = [-0.04, -0.78, -Math.max(0.28, 0.65 + s * 0.42)]; lUA = [0.18, -0.68, -s * 0.72]; rUA = [-0.18, -0.68, s * 0.72]; lLA = [-0.08, Math.max(-0.22, -0.05 - s * 0.4), 0.94]; rLA = [0.08, Math.max(-0.22, -0.05 + s * 0.4), 0.94]; break; }
+        case 'jump': { jumpTime = (jumpTime + dt) % 1.05; const p = jumpTime / 1.05; if (p < 0.22) { const k = p / 0.22; hipsY = -0.18 * modelHeight * 0.35 * Math.sin(k * Math.PI); spP = 0.22 * Math.sin(k * Math.PI); lUL = [0.12, -0.68, 0.62 * k]; lLL = [0.05, -0.82, -0.52 * k]; rUL = [-0.12, -0.68, 0.62 * k]; rLL = [-0.05, -0.82, -0.52 * k]; } else if (p < 0.76) { const air = (p - 0.22) / 0.54; bounceY = Math.sin(air * Math.PI) * 0.46; spP = -0.08; hdP = -0.10; lUA = [0.36, 0.85, 0.16]; lLA = [0.22, 0.96, 0.18]; rUA = [-0.36, 0.85, 0.16]; rLA = [-0.22, 0.96, 0.18]; lUL = [0.09, -0.76, 0.55 * Math.sin(air * Math.PI)]; lLL = [0.05, -0.78, -0.58 * Math.sin(air * Math.PI)]; } else { const land = (p - 0.76) / 0.24, d = Math.sin(land * Math.PI); hipsY = -0.12 * modelHeight * 0.32 * d; spP = 0.18 * d; } break; }
+        case 'sit': hipsY = -0.30 * modelHeight * 0.48; spP = 0.06; lUL = [0.10, -0.05, 0.99]; lLL = [0.04, -1.0, 0.02]; rUL = [-0.10, -0.05, 0.99]; rLL = [-0.04, -1.0, 0.02]; lUA = [0.16, -0.82, 0.52]; lLA = [-0.18, -0.18, 0.96]; rUA = [-0.16, -0.82, 0.52]; rLA = [0.18, -0.18, 0.96]; break;
+        case 'handsHips': lUA = [0.76, -0.62, 0.08]; lLA = [-0.62, -0.68, 0.28]; rUA = [-0.76, -0.62, 0.08]; rLA = [0.62, -0.68, 0.28]; break;
+        case 'peace': hdR = -0.11; lUA = [0.42, 0.25, 0.82]; lLA = [0.18, 0.88, 0.42]; break;
+        case 'salute': rUA = [-0.58, 0.15, 0.78]; rLA = [0.46, 0.84, 0.26]; break;
+        case 'think': hdR = 0.12; hdP = -0.08; rUA = [-0.30, -0.45, 0.82]; rLA = [0.35, 0.75, 0.45]; lUA = [0.36, -0.78, 0.50]; lLA = [-0.75, 0.16, 0.44]; break;
+        case 'dance': { const d = Math.sin(t * 4.5); bounceY = Math.abs(d) * 0.04; spR = d * 0.08; hdR = -d * 0.10; lUA = [0.65, d * 0.65, 0.25]; rUA = [-0.65, -d * 0.65, 0.25]; break; }
+        case 'stretch': spP = -0.12; hdP = -0.18; lUA = [0.22, 0.96, 0.08]; lLA = [0.10, 0.99, 0.08]; rUA = [-0.22, 0.96, 0.08]; rLA = [-0.10, 0.99, 0.08]; break;
+        case 'bow': spP = 0.55; hdP = 0.18; lUA = [0.14, -0.92, 0.35]; rUA = [-0.14, -0.92, 0.35]; break;
       }
-
-      spP += manual.spinePitch * DEG;
-      hdP += manual.headPitch * DEG;
-      setRootBounce(bounceY);
-
-      if (rig.count === 0) {
-        characterWrapper.rotation.x = spP * 0.12;
-        return;
-      }
+      spP += manual.spinePitch * DEG; hdP += manual.headPitch * DEG; setRootBounce(bounceY);
+      if (rig.count === 0) { characterWrapper.rotation.x = spP * 0.12; return; }
       characterWrapper.rotation.x = 0;
-
       if (rig.bones.hips && rig.restHipsLocalPos) {
         const ty = rig.restHipsLocalPos.y + hipsY;
         rig.bones.hips.position.y = snap ? ty : THREE.MathUtils.lerp(rig.bones.hips.position.y, ty, alpha);
       }
-
-      const cwq = new THREE.Quaternion();
-      characterWrapper.getWorldQuaternion(cwq);
-
+      const cwq = new THREE.Quaternion(); characterWrapper.getWorldQuaternion(cwq);
       if (rig.bones.spine) applyBoneEuler('spine', spP * 0.6, spY * 0.6, spR, alpha);
       if (rig.bones.chest) applyBoneEuler('chest', spP * 0.4, spY * 0.4, 0, alpha);
       if (rig.bones.neck) applyBoneEuler('neck', hdP * 0.4, hdY * 0.4, hdR * 0.5, alpha);
       if (rig.bones.head) applyBoneEuler('head', hdP * 0.6, hdY * 0.6, hdR * 0.5, alpha);
-
       applyBoneDir('leftUpperArm', lUA[0], lUA[1], lUA[2], alpha, -manual.lArmPitch * DEG, cwq);
       applyBoneDir('leftLowerArm', lLA[0], lLA[1], lLA[2], alpha, -manual.lElbowBend * DEG, cwq);
       applyBoneDir('rightUpperArm', rUA[0], rUA[1], rUA[2], alpha, -manual.rArmPitch * DEG, cwq);
@@ -1816,17 +1630,14 @@
       applyBoneDir('rightLowerLeg', rLL[0], rLL[1], rLL[2], alpha, manual.rKneeBend * DEG, cwq);
     }
 
-    // ==================== TEXTURAS & MATERIAIS ====================
     function collectMaterials(rootObj) {
       const seen = new Set(), list = [];
       rootObj.traverse((o) => {
         if (!o.isMesh || !o.material) return;
         const arr = Array.isArray(o.material) ? o.material : [o.material];
         arr.forEach((m) => { if (m && !seen.has(m.uuid)) { seen.add(m.uuid); list.push(m); } });
-      });
-      return list;
+      }); return list;
     }
-
     function normalizeMaterials(rootObj, isFBXLike = false, userOverride = false) {
       detectedMaterials = collectMaterials(rootObj);
       rootObj.traverse((o) => {
@@ -1842,86 +1653,60 @@
             if ('metalness' in m) m.metalness = 0.0;
           }
           if (m.map && userOverride) {
-            m.map.colorSpace = THREE.SRGBColorSpace;
-            m.map.flipY = texOpts.flipY;
+            m.map.colorSpace = THREE.SRGBColorSpace; m.map.flipY = texOpts.flipY;
             m.map.wrapS = THREE.RepeatWrapping; m.map.wrapT = THREE.RepeatWrapping;
-            m.color?.setHex(0xffffff);
-            m.map.needsUpdate = true;
+            m.color?.setHex(0xffffff); m.map.needsUpdate = true;
           } else if (isFBXLike && m.color && m.color.r < 0.08 && m.color.g < 0.08 && m.color.b < 0.08) {
             m.color.setHex(0xd8d2ec);
           }
           m.needsUpdate = true;
         });
-      });
-      renderMaterialAssignList();
+      }); renderMaterialAssignList();
     }
-
     async function loadTexturesForSlot(slotId) {
       loadedTexturesMap.clear();
-      const rec = await idbGet('textures', slotId);
-      const list = rec?.items || [];
+      const rec = await idbGet('textures', slotId); const list = rec?.items || [];
       const loader = new THREE.TextureLoader();
       for (const tx of list) {
         if (!tx?.blob) continue;
         try {
-          const url = URL.createObjectURL(tx.blob);
-          activeObjectUrls.push(url);
-          const tex = await loader.loadAsync(url);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.flipY = texOpts.flipY;
-          tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-          tex.needsUpdate = true;
+          const url = URL.createObjectURL(tx.blob); activeObjectUrls.push(url);
+          const tex = await loader.loadAsync(url); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = texOpts.flipY;
+          tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.needsUpdate = true;
           loadedTexturesMap.set(tx.name, { tex, url, blob: tx.blob, name: tx.name });
         } catch {}
-      }
-      renderARTexturesUI();
+      } renderARTexturesUI();
     }
-
     function autoApplyTextures(rootObj) {
       if (!rootObj || loadedTexturesMap.size === 0) return;
-      const entries = Array.from(loadedTexturesMap.values());
-      const first = entries[0];
+      const entries = Array.from(loadedTexturesMap.values()), first = entries[0];
       collectMaterials(rootObj).forEach((m) => {
         const mn = (m.name || '').toLowerCase();
-        let match = entries.find((e) => {
-          const b = e.name.toLowerCase().replace(/\.[^/.]+$/, '');
-          return b && mn && (mn.includes(b) || b.includes(mn));
-        }) || (entries.length === 1 || !m.map ? first : null);
+        let match = entries.find((e) => { const b = e.name.toLowerCase().replace(/\.[^/.]+$/, ''); return b && mn && (mn.includes(b) || b.includes(mn)); }) || (entries.length === 1 || !m.map ? first : null);
         if (match) { m.map = match.tex; m.color?.setHex(0xffffff); m.needsUpdate = true; }
-      });
-      normalizeMaterials(rootObj, false, true);
+      }); normalizeMaterials(rootObj, false, true);
     }
-
     function renderARTexturesUI() {
-      const list = document.getElementById('ar-textures-list');
-      const empty = document.getElementById('ar-textures-empty');
-      list.innerHTML = '';
-      const entries = Array.from(loadedTexturesMap.values());
+      const list = document.getElementById('ar-textures-list'), empty = document.getElementById('ar-textures-empty');
+      list.innerHTML = ''; const entries = Array.from(loadedTexturesMap.values());
       empty.classList.toggle('hidden', entries.length > 0);
       entries.forEach((entry) => {
-        const safeName = escapeHtml(entry.name);
-        const div = document.createElement('div');
+        const safeName = escapeHtml(entry.name), div = document.createElement('div');
         div.className = 'rounded-xl border bg-white/80 p-1 text-center';
         div.innerHTML = `<img src="${entry.url}" class="w-full h-14 object-cover rounded-lg mb-1" alt="${safeName}"/><div class="text-[9px] font-bold truncate text-slate-700">${safeName}</div><button type="button" class="mt-1 w-full rounded-lg bg-pink-500/20 text-pink-700 text-[9px] font-bold py-0.5">Usar em tudo</button>`;
         div.querySelector('button').addEventListener('click', () => {
           if (!currentModelObj) return;
           collectMaterials(currentModelObj).forEach((m) => { m.map = entry.tex; m.color?.setHex(0xffffff); m.needsUpdate = true; });
-          normalizeMaterials(currentModelObj, false, true);
-          showToast(`"${entry.name}" aplicada!`, 'success');
-        });
-        list.appendChild(div);
-      });
-      renderMaterialAssignList();
+          normalizeMaterials(currentModelObj, false, true); showToast(`"${entry.name}" aplicada!`, 'success');
+        }); list.appendChild(div);
+      }); renderMaterialAssignList();
     }
-
     function renderMaterialAssignList() {
       const box = document.getElementById('material-assign-list');
       document.getElementById('mat-count-label').textContent = `${detectedMaterials.length} ${detectedMaterials.length === 1 ? 'material' : 'materiais'}`;
-      box.innerHTML = '';
-      const entries = Array.from(loadedTexturesMap.values());
+      box.innerHTML = ''; const entries = Array.from(loadedTexturesMap.values());
       detectedMaterials.forEach((m, i) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 bg-white/60 dark:bg-slate-800/50 rounded-xl px-2 py-1.5';
+        const row = document.createElement('div'); row.className = 'flex items-center justify-between gap-2 bg-white/60 dark:bg-slate-800/50 rounded-xl px-2 py-1.5';
         const title = document.createElement('span'); title.className = 'truncate font-semibold'; title.textContent = m.name || `Material ${i + 1}`;
         const sel = document.createElement('select'); sel.className = 'rounded-lg px-1.5 py-1 bg-white text-slate-800 border border-slate-200 text-[10px] max-w-[140px]';
         sel.innerHTML = `<option value="">— Padrão —</option>` + entries.map((e) => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join('');
@@ -1929,50 +1714,35 @@
           const picked = loadedTexturesMap.get(sel.value);
           if (picked) { m.map = picked.tex; m.color?.setHex(0xffffff); m.needsUpdate = true; }
           if (currentModelObj) normalizeMaterials(currentModelObj, false, !!picked);
-        });
-        row.append(title, sel); box.appendChild(row);
+        }); row.append(title, sel); box.appendChild(row);
       });
     }
 
-    // ==================== CARREGAMENTO DE MODELO ====================
     function fitModel(obj) {
       obj.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(obj);
-      const size = new THREE.Vector3(); box.getSize(size);
-      const h = (isFinite(size.y) && size.y > 0.0001) ? size.y : 1;
-      const targetH = 1.6;
-      obj.scale.multiplyScalar(targetH / h);
-      obj.updateMatrixWorld(true);
-      const b2 = new THREE.Box3().setFromObject(obj);
-      const c2 = new THREE.Vector3(); b2.getCenter(c2);
-      obj.position.x -= c2.x; obj.position.z -= c2.z;
-      obj.position.y -= isFinite(b2.min.y) ? b2.min.y : 0;
+      const box = new THREE.Box3().setFromObject(obj), size = new THREE.Vector3(); box.getSize(size);
+      const h = (isFinite(size.y) && size.y > 0.0001) ? size.y : 1, targetH = 1.6;
+      obj.scale.multiplyScalar(targetH / h); obj.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(obj), c2 = new THREE.Vector3(); b2.getCenter(c2);
+      obj.position.x -= c2.x; obj.position.z -= c2.z; obj.position.y -= isFinite(b2.min.y) ? b2.min.y : 0;
       modelHeight = targetH; baseFloorY = 0;
     }
-
     function clearStage() {
       if (mixer) { mixer.stopAllAction(); mixer = null; }
       currentActions = []; activeAction = null; currentVRM = null;
       if (currentModelObj && characterWrapper) { characterWrapper.remove(currentModelObj); currentModelObj = null; }
       loadedTexturesMap.clear(); detectedMaterials = [];
-      activeObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} });
-      activeObjectUrls = [];
+      activeObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} }); activeObjectUrls = [];
       document.getElementById('embedded-anim-bar').classList.add('hidden');
       document.getElementById('anim-clip-select').classList.add('hidden');
       if (characterWrapper) { characterWrapper.position.set(0, 0, 0); characterWrapper.rotation.set(0, 0, 0); }
     }
-
     async function loadSlotIntoAR(slot) {
-      if (!slot) return;
-      activeSlotId = slot.id;
+      if (!slot) return; activeSlotId = slot.id;
       document.getElementById('header-active-name').textContent = slot.name || 'Personagem';
-
       const bgImg = document.getElementById('bg-image-layer');
-      if (slot.bgDataUrl && !isCameraBgMode) { bgImg.src = slot.bgDataUrl; bgImg.classList.remove('hidden'); }
-      else bgImg.classList.add('hidden');
-
-      if (!webglReady) return;
-      clearStage();
+      if (slot.bgDataUrl && !isCameraBgMode) { bgImg.src = slot.bgDataUrl; bgImg.classList.remove('hidden'); } else bgImg.classList.add('hidden');
+      if (!webglReady) return; clearStage();
 
       calib.flipForward = !!slot.calibration?.flipForward;
       calib.neutralArmSpread = slot.calibration?.neutralArmSpread ?? safeGetArmSpread();
@@ -1980,33 +1750,24 @@
       document.getElementById('ctrl-neutral-arm-spread').value = calib.neutralArmSpread;
       document.getElementById('jv-neutralArmSpread').textContent = calib.neutralArmSpread.toFixed(2);
 
-      const modelRec = await idbGet('models', slot.id);
-      const modelBlob = modelRec?.blob || null;
-
+      const modelRec = await idbGet('models', slot.id), modelBlob = modelRec?.blob || null;
       if (!modelBlob) {
-        const naomi = buildNaomiChan3D();
-        fitModel(naomi); characterWrapper.add(naomi); currentModelObj = naomi;
-        inspectSkeleton(naomi, null);
-        renderARTexturesUI();
+        const naomi = buildNaomiChan3D(); fitModel(naomi); characterWrapper.add(naomi); currentModelObj = naomi;
+        inspectSkeleton(naomi, null); renderARTexturesUI();
       } else {
         await loadTexturesForSlot(slot.id);
-        const url = URL.createObjectURL(modelBlob);
-        activeObjectUrls.push(url);
-
+        const url = URL.createObjectURL(modelBlob); activeObjectUrls.push(url);
         const manager = new THREE.LoadingManager();
         manager.setURLModifier((reqUrl) => {
           if (!reqUrl || reqUrl === url || reqUrl.startsWith('blob:') || reqUrl.startsWith('data:')) return reqUrl;
-          const clean = reqUrl.split(/[?#]/)[0];
-          const lower = (clean.split(/[\\/]/).pop() || '').toLowerCase();
+          const clean = reqUrl.split(/[?#]/)[0], lower = (clean.split(/[\\/]/).pop() || '').toLowerCase();
           if (!/\.(png|jpe?g|webp|bmp|tga)$/i.test(lower)) return reqUrl;
           const base = lower.replace(/\.[^/.]+$/, '');
           for (const [name, entry] of loadedTexturesMap.entries()) {
             const en = name.toLowerCase().replace(/\.[^/.]+$/, '');
             if (en && (en === base || en.includes(base) || base.includes(en))) return entry.url;
-          }
-          return reqUrl;
+          } return reqUrl;
         });
-
         const ext = (slot.type || (slot.modelName || '').split('.').pop() || 'GLB').toLowerCase();
         try {
           let loaded = null, clips = [];
@@ -2017,71 +1778,40 @@
                 const vrmMod = await import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.min.js');
                 if (vrmMod?.VRMLoaderPlugin) loader.register((p) => new vrmMod.VRMLoaderPlugin(p));
                 const gltf = await loader.loadAsync(url);
-                if (gltf.userData.vrm) {
-                  currentVRM = gltf.userData.vrm;
-                  try { vrmMod.VRMUtils?.rotateVRM0?.(currentVRM); } catch {}
-                  loaded = currentVRM.scene;
-                } else { loaded = gltf.scene; clips = gltf.animations || []; }
-              } catch {
-                const gltf = await new GLTFLoader(manager).loadAsync(url);
-                loaded = gltf.scene; clips = gltf.animations || [];
-              }
-            } else {
-              const gltf = await loader.loadAsync(url);
-              loaded = gltf.scene; clips = gltf.animations || [];
-            }
-          } else if (ext === 'fbx') {
-            loaded = await new FBXLoader(manager).loadAsync(url); clips = loaded.animations || [];
-          } else if (ext === 'obj') {
-            loaded = await new OBJLoader(manager).loadAsync(url);
-          } else if (ext === 'dae') {
-            loaded = (await new ColladaLoader(manager).loadAsync(url)).scene;
-          } else if (ext === 'stl') {
-            const g = await new STLLoader().loadAsync(url); g.computeVertexNormals();
-            loaded = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd8d2ec }));
-          } else if (ext === 'ply') {
-            const g = await new PLYLoader().loadAsync(url); g.computeVertexNormals();
-            loaded = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: !!g.attributes.color, color: 0xf283b6 }));
-          }
+                if (gltf.userData.vrm) { currentVRM = gltf.userData.vrm; try { vrmMod.VRMUtils?.rotateVRM0?.(currentVRM); } catch {} loaded = currentVRM.scene; }
+                else { loaded = gltf.scene; clips = gltf.animations || []; }
+              } catch { const gltf = await new GLTFLoader(manager).loadAsync(url); loaded = gltf.scene; clips = gltf.animations || []; }
+            } else { const gltf = await loader.loadAsync(url); loaded = gltf.scene; clips = gltf.animations || []; }
+          } else if (ext === 'fbx') { loaded = await new FBXLoader(manager).loadAsync(url); clips = loaded.animations || []; }
+          else if (ext === 'obj') { loaded = await new OBJLoader(manager).loadAsync(url); }
+          else if (ext === 'dae') { loaded = (await new ColladaLoader(manager).loadAsync(url)).scene; }
+          else if (ext === 'stl') { const g = await new STLLoader().loadAsync(url); g.computeVertexNormals(); loaded = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd8d2ec })); }
+          else if (ext === 'ply') { const g = await new PLYLoader().loadAsync(url); g.computeVertexNormals(); loaded = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: !!g.attributes.color, color: 0xf283b6 })); }
 
           if (loaded) {
             fitModel(loaded); characterWrapper.add(loaded); currentModelObj = loaded;
             const isFBXLike = (ext === 'fbx' || ext === 'obj' || ext === 'dae');
-            if (loadedTexturesMap.size > 0) autoApplyTextures(loaded);
-            else normalizeMaterials(loaded, isFBXLike, false);
+            if (loadedTexturesMap.size > 0) autoApplyTextures(loaded); else normalizeMaterials(loaded, isFBXLike, false);
             inspectSkeleton(loaded, currentVRM);
-            if (isFBXLike && loadedTexturesMap.size === 0) showToast('Modelo sem textura — toque em Texturas para carregar file.png!', 'info');
             if (clips.length > 0) {
-              mixer = new THREE.AnimationMixer(loaded);
-              currentActions = clips.map((c) => mixer.clipAction(c));
+              mixer = new THREE.AnimationMixer(loaded); currentActions = clips.map((c) => mixer.clipAction(c));
               document.getElementById('embedded-anim-bar').classList.remove('hidden');
               document.getElementById('anim-clip-select').innerHTML = clips.map((c, i) => `<option value="${i}">${escapeHtml(c.name || 'Clip ' + (i + 1))}</option>`).join('');
             }
           }
         } catch (err) {
-          console.error('Erro carregando modelo:', err);
-          showToast('Erro ao ler modelo 3D. Usando Naomi-chan.', 'error');
-          const naomi = buildNaomiChan3D();
-          fitModel(naomi); characterWrapper.add(naomi); currentModelObj = naomi;
-          inspectSkeleton(naomi, null);
+          console.error('Erro carregando modelo:', err); showToast('Erro ao ler modelo 3D. Usando Naomi-chan.', 'error');
+          const naomi = buildNaomiChan3D(); fitModel(naomi); characterWrapper.add(naomi); currentModelObj = naomi; inspectSkeleton(naomi, null);
         }
       }
-
-      activePoseId = slot.favoritePose || 'neutral';
-      poseSource = 'drearnime';
+      activePoseId = slot.favoritePose || 'neutral'; poseSource = 'drearnime';
       document.getElementById('pose-source-select').value = 'drearnime';
-      renderPosesGrid();
-      applyTransformUI(slot.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 });
+      renderPosesGrid(); applyTransformUI(slot.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 });
       applyPoseToRig(activePoseId, clock.elapsedTime, 0.016, true);
     }
 
-    // ==================== FOTO & VÍDEO (OCULTANDO CÍRCULO/SOMBRA) ====================
     const videoEl = document.getElementById('camera-video'), bgImgEl = document.getElementById('bg-image-layer');
-    function formatDuration(sec) {
-      const s = Math.max(0, Math.floor(sec || 0));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }
-
+    function formatDuration(sec) { const s = Math.max(0, Math.floor(sec || 0)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
     function drawCompositeFrame(ctx, w, h, hideRing = hideRingOnCapture) {
       if (isCameraBgMode && !videoEl.classList.contains('hidden') && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
         const vw = videoEl.videoWidth, vh = videoEl.videoHeight, vr = vw / vh, cr = w / h;
@@ -2098,37 +1828,21 @@
         if (document.body.classList.contains('dark')) { g.addColorStop(0, '#1a1538'); g.addColorStop(0.55, '#3b2458'); g.addColorStop(1, '#1d2b53'); }
         else { g.addColorStop(0, '#ffe4f2'); g.addColorStop(0.55, '#e8e0ff'); g.addColorStop(1, '#d8eeff'); }
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        // Cena decorativa de palco para nunca ficar cinza/vazio no vídeo
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.beginPath(); ctx.arc(w * 0.22, h * 0.22, Math.min(w, h) * 0.14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(167,139,250,0.24)';
-        ctx.beginPath(); ctx.arc(w * 0.82, h * 0.28, Math.min(w, h) * 0.18, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(34,31,75,0.12)';
-        ctx.fillRect(0, h * 0.78, w, h * 0.22);
       }
       if (webglReady && renderer && scene && camera) {
         if (hideRing && shadowRingGroup) {
-          const prevVis = shadowRingGroup.visible;
-          shadowRingGroup.visible = false;
-          renderer.render(scene, camera);
-          ctx.drawImage(canvas, 0, 0, w, h);
-          shadowRingGroup.visible = prevVis;
-          renderer.render(scene, camera);
-        } else {
-          renderer.render(scene, camera);
-          ctx.drawImage(canvas, 0, 0, w, h);
-        }
+          const prevVis = shadowRingGroup.visible; shadowRingGroup.visible = false;
+          renderer.render(scene, camera); ctx.drawImage(canvas, 0, 0, w, h);
+          shadowRingGroup.visible = prevVis; renderer.render(scene, camera);
+        } else { renderer.render(scene, camera); ctx.drawImage(canvas, 0, 0, w, h); }
       }
       if (document.getElementById('chk-watermark')?.checked) {
         ctx.fillStyle = document.body.classList.contains('dark') ? 'rgba(244,243,255,0.78)' : 'rgba(34,31,75,0.72)';
-        ctx.font = '700 16px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'right';
-        ctx.fillText('DreArNime', w - 16, h - 16);
+        ctx.font = '700 16px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'right'; ctx.fillText('DreArNime', w - 16, h - 16);
       }
     }
-
     async function saveMediaToGallery(slotId, type, blob, mimeType, fileName, durationSec = 0) {
-      const slot = slots.find((x) => x.id === slotId);
-      const defaultName = slot?.name || 'Personagem';
+      const slot = slots.find((x) => x.id === slotId), defaultName = slot?.name || 'Personagem';
       const existing = await idbGet('folders', slotId);
       if (!existing) await idbPut('folders', { slotId, defaultName, customName: null });
       else if (existing.defaultName !== defaultName) { existing.defaultName = defaultName; await idbPut('folders', existing); }
@@ -2137,10 +1851,7 @@
     }
 
     let isRecording = false, recWithMic = false, mediaRecorder = null, recChunks = [], recMicStream = null, recCanvas = null, recCtx = null, recStartAt = 0, recTimerInt = null;
-    function pickVideoMime() {
-      if (typeof MediaRecorder === 'undefined') return '';
-      return ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
-    }
+    function pickVideoMime() { return typeof MediaRecorder === 'undefined' ? '' : (['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported?.(m)) || ''); }
     function setRecUI(on) {
       document.getElementById('btn-record-video').classList.toggle('btn-accent', on);
       document.getElementById('btn-record-video').classList.toggle('btn-soft', !on);
@@ -2148,60 +1859,40 @@
       document.getElementById('rec-timer').classList.toggle('hidden', !on);
       document.getElementById('rec-indicator-badge').classList.toggle('hidden', !on);
     }
-
     async function startRecording() {
       if (typeof MediaRecorder === 'undefined') { showToast('Gravação indisponível neste navegador.', 'error'); return; }
-      const st = document.getElementById('ar-stage');
-      const w = Math.min(1080, Math.max(360, st.clientWidth || 720)), h = Math.min(1920, Math.max(360, st.clientHeight || 1280));
+      const st = document.getElementById('ar-stage'), w = Math.min(1080, Math.max(360, st.clientWidth || 720)), h = Math.min(1920, Math.max(360, st.clientHeight || 1280));
       recCanvas = document.createElement('canvas'); recCanvas.width = w; recCanvas.height = h; recCtx = recCanvas.getContext('2d');
       drawCompositeFrame(recCtx, w, h, hideRingOnCapture);
       const tracks = [...recCanvas.captureStream(30).getVideoTracks()];
       if (recWithMic && navigator.mediaDevices?.getUserMedia) {
-        try {
-          recMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
-          tracks.push(...recMicStream.getAudioTracks());
-          showToast('Microfone ativado na gravação 🎙️', 'info');
-        } catch {
-          recMicStream = null;
-          showToast('Microfone bloqueado/indisponível. Gravando sem áudio.', 'info');
-        }
+        try { recMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }); tracks.push(...recMicStream.getAudioTracks()); }
+        catch { recMicStream = null; }
       }
-      recChunks = [];
-      const mime = pickVideoMime();
+      recChunks = []; const mime = pickVideoMime();
       try { mediaRecorder = mime ? new MediaRecorder(new MediaStream(tracks), { mimeType: mime }) : new MediaRecorder(new MediaStream(tracks)); }
       catch { mediaRecorder = new MediaRecorder(new MediaStream(tracks)); }
       mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) recChunks.push(ev.data); };
       mediaRecorder.onstop = async () => {
-        const dur = (Date.now() - recStartAt) / 1000;
-        const fm = mediaRecorder?.mimeType || mime || 'video/webm';
-        const ext = fm.includes('mp4') ? 'mp4' : 'webm';
+        const dur = (Date.now() - recStartAt) / 1000, fm = mediaRecorder?.mimeType || mime || 'video/webm', ext = fm.includes('mp4') ? 'mp4' : 'webm';
         const blob = new Blob(recChunks, { type: fm });
-        if (blob.size > 0) {
-          await saveMediaToGallery(activeSlotId, 'video', blob, fm, `DreArNime-${Date.now()}.${ext}`, dur);
-          showToast(`Vídeo (${formatDuration(dur)}) salvo na Galeria! 🎬`, 'success');
-        }
+        if (blob.size > 0) { await saveMediaToGallery(activeSlotId, 'video', blob, fm, `DreArNime-${Date.now()}.${ext}`, dur); showToast(`Vídeo (${formatDuration(dur)}) salvo na Galeria! 🎬`, 'success'); }
         if (recMicStream) { recMicStream.getTracks().forEach((t) => t.stop()); recMicStream = null; }
         recCanvas = null; recCtx = null; mediaRecorder = null; recChunks = [];
       };
       mediaRecorder.start(250); isRecording = true; recStartAt = Date.now(); setRecUI(true);
       recTimerInt = setInterval(() => {
         const t = formatDuration((Date.now() - recStartAt) / 1000);
-        document.getElementById('rec-timer').textContent = t;
-        document.getElementById('rec-badge-timer').textContent = t;
+        document.getElementById('rec-timer').textContent = t; document.getElementById('rec-badge-timer').textContent = t;
       }, 250);
     }
-
     function stopRecording() {
-      isRecording = false;
-      if (recTimerInt) { clearInterval(recTimerInt); recTimerInt = null; }
-      setRecUI(false);
+      isRecording = false; if (recTimerInt) { clearInterval(recTimerInt); recTimerInt = null; } setRecUI(false);
       if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch {} }
     }
 
-    // ==================== ABAS, UI & EVENTOS ====================
     const drawers = ['drawer-textures', 'drawer-poses', 'drawer-anchor', 'drawer-transform'];
     function openDrawer(id) { drawers.forEach((d) => document.getElementById(d).classList.toggle('hidden', d !== id || !document.getElementById(d).classList.contains('hidden'))); }
-
     function renderPosesGrid() {
       const grid = document.getElementById('poses-grid'); grid.innerHTML = '';
       POSES.forEach((p) => {
@@ -2212,13 +1903,10 @@
           activePoseId = p.id; poseSource = 'drearnime';
           document.getElementById('pose-source-select').value = 'drearnime';
           document.getElementById('anim-clip-select').classList.add('hidden');
-          if (activeAction) activeAction.stop();
-          renderPosesGrid();
-        });
-        grid.appendChild(btn);
+          if (activeAction) activeAction.stop(); renderPosesGrid();
+        }); grid.appendChild(btn);
       });
     }
-
     function applyTransformUI(t) {
       if (characterRoot) {
         characterRoot.scale.setScalar(t.scale ?? 1);
@@ -2245,10 +1933,8 @@
       else { updateSettingsGallerySummary(); stopQRCamera(); }
     }
 
-    // ==================== WEBXR CHECK & GIROSCÓPIO ====================
     async function checkWebXRSupport() {
-      const lbl = document.getElementById('webxr-status-text');
-      if (!lbl) return;
+      const lbl = document.getElementById('webxr-status-text'); if (!lbl) return;
       if (navigator.xr && typeof navigator.xr.isSessionSupported === 'function') {
         try {
           const ok = await navigator.xr.isSessionSupported('immersive-ar');
@@ -2258,9 +1944,8 @@
       }
       lbl.textContent = 'Indisponível neste navegador';
     }
-
     function handleDeviceOrientation(e) {
-      if (!gyroEnabled || anchorLocked || !camera || !controls || e.alpha == null) return;
+      if (!gyroEnabled || anchorLocked || xrSession || !camera || !controls || e.alpha == null) return;
       if (gyroBaseAlpha === null) gyroBaseAlpha = e.alpha;
       const deltaRad = THREE.MathUtils.degToRad(e.alpha - gyroBaseAlpha);
       const dist = camera.position.distanceTo(controls.target) || 3.15;
@@ -2268,21 +1953,16 @@
       camera.position.z = controls.target.z + Math.cos(deltaRad) * dist;
     }
 
-    // ==================== MODAL CONFIRMAÇÃO GENÉRICO ====================
     let confirmAction = null;
     function askConfirm(title, text, cb) {
-      confirmAction = cb;
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-text').textContent = text;
-      document.getElementById('confirm-modal').classList.remove('hidden');
+      confirmAction = cb; document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text; document.getElementById('confirm-modal').classList.remove('hidden');
     }
 
-    // ==================== SLOTS CRUD ====================
     function renderSlotsGrid() {
       const grid = document.getElementById('slots-grid'); grid.innerHTML = '';
       slots.forEach((slot) => {
-        const card = document.createElement('div');
-        card.className = 'card-solid rounded-3xl p-3.5 flex flex-col gap-3';
+        const card = document.createElement('div'); card.className = 'card-solid rounded-3xl p-3.5 flex flex-col gap-3';
         if (slot.id === activeSlotId) card.style.borderColor = 'var(--accent)';
         card.innerHTML = `
           <div class="flex items-start gap-3">
@@ -2307,32 +1987,25 @@
         card.querySelector('[data-act="qr"]').addEventListener('click', () => openQRView(slot));
         card.querySelector('[data-act="del"]').addEventListener('click', () => {
           askConfirm('Excluir personagem?', `Remover "${slot.name}"?`, async () => {
-            await idbDelete('slots', slot.id);
-            await idbDelete('models', slot.id);
-            await idbDelete('textures', slot.id);
+            await idbDelete('slots', slot.id); await idbDelete('models', slot.id); await idbDelete('textures', slot.id);
             slots = slots.filter((s) => s.id !== slot.id);
             if (!slots.length) { const n = createNaomiSlot(); await idbPut('slots', n); slots.push(n); }
             if (activeSlotId === slot.id) await loadSlotIntoAR(slots[0]);
             renderSlotsGrid();
           });
-        });
-        grid.appendChild(card);
+        }); grid.appendChild(card);
       });
     }
 
     let editIcon = null, editBg = null, editBlob = null, editModelName = '', editFormat = 'CHIBI', editTextures = [];
     function renderEditTexturesPreview() {
-      editTexPreviewUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} });
-      editTexPreviewUrls = [];
+      editTexPreviewUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} }); editTexPreviewUrls = [];
       const box = document.getElementById('edit-textures-preview'); box.innerHTML = '';
       editTextures.forEach((t, i) => {
-        const u = URL.createObjectURL(t.blob);
-        editTexPreviewUrls.push(u);
-        const div = document.createElement('div');
-        div.className = 'relative rounded-xl border bg-white/80 p-1 text-center';
+        const u = URL.createObjectURL(t.blob); editTexPreviewUrls.push(u);
+        const div = document.createElement('div'); div.className = 'relative rounded-xl border bg-white/80 p-1 text-center';
         div.innerHTML = `<img src="${u}" class="w-full h-12 object-cover rounded-lg mb-1" alt=""/><div class="text-[9px] truncate text-slate-700">${escapeHtml(t.name)}</div><button type="button" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px]">×</button>`;
-        div.querySelector('button').addEventListener('click', () => { editTextures.splice(i, 1); renderEditTexturesPreview(); });
-        box.appendChild(div);
+        div.querySelector('button').addEventListener('click', () => { editTextures.splice(i, 1); renderEditTexturesPreview(); }); box.appendChild(div);
       });
     }
     async function openSlotModal(slot = null) {
@@ -2353,98 +2026,52 @@
       document.getElementById('preview-bg').src = editBg || FALLBACK_AVATAR_SVG;
       document.getElementById('edit-model-badge').textContent = editFormat;
       document.getElementById('edit-model-filename').textContent = editModelName;
-      renderEditTexturesPreview();
-      renderQRToCanvas(document.getElementById('edit-qr-canvas'), qr, 96);
+      renderEditTexturesPreview(); renderQRToCanvas(document.getElementById('edit-qr-canvas'), qr, 96);
       document.getElementById('slot-modal').classList.remove('hidden');
     }
 
-    // ==================== GALERIA ====================
     let curFolderId = null, curGFilter = 'all', galleryUrls = [], renameTargetId = null, lbItem = null, lbUrl = null;
     function clearGUrls() { galleryUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} }); galleryUrls = []; }
-
     async function updateSettingsGallerySummary() {
       const [media, folders] = await Promise.all([idbGetAll('media'), idbGetAll('folders')]);
       const fSet = new Set([...media.map((m) => m.slotId), ...folders.map((f) => f.slotId)]);
-      const p = media.filter((i) => i.type === 'image').length;
-      const v = media.filter((i) => i.type === 'video').length;
-      document.getElementById('settings-gallery-summary').textContent = `${fSet.size} pastas • ${p} fotos • ${v} vídeos`;
+      document.getElementById('settings-gallery-summary').textContent = `${fSet.size} pastas • ${media.filter((i) => i.type === 'image').length} fotos • ${media.filter((i) => i.type === 'video').length} vídeos`;
     }
-
     function getFolderInfo(slotId, folders) {
-      const f = folders.find((x) => x.slotId === slotId);
-      const s = slots.find((x) => x.id === slotId);
-      const defaultName = s?.name || f?.defaultName || 'Personagem removida';
-      const customName = f?.customName?.trim() || null;
+      const f = folders.find((x) => x.slotId === slotId), s = slots.find((x) => x.id === slotId);
+      const defaultName = s?.name || f?.defaultName || 'Personagem removida', customName = f?.customName?.trim() || null;
       return { slotId, defaultName, customName, displayName: customName || defaultName, hasCustom: !!(customName && customName !== defaultName) };
     }
-
     async function renderGallery() {
       clearGUrls();
       const [media, folders] = await Promise.all([idbGetAll('media'), idbGetAll('folders')]);
-      const pTotal = media.filter((m) => m.type === 'image').length;
-      const vTotal = media.filter((m) => m.type === 'video').length;
-      document.getElementById('gallery-total-subtitle').textContent = `${pTotal} ${pTotal === 1 ? 'foto' : 'fotos'} • ${vTotal} ${vTotal === 1 ? 'vídeo' : 'vídeos'} salvos`;
-
+      document.getElementById('gallery-total-subtitle').textContent = `${media.filter((m) => m.type === 'image').length} fotos • ${media.filter((m) => m.type === 'video').length} vídeos salvos`;
       if (curFolderId) { await renderOpenFolder(curFolderId, media, folders); return; }
-
       document.getElementById('gallery-folders-view').classList.remove('hidden');
       document.getElementById('gallery-folder-view').classList.add('hidden');
-      const grouped = new Map();
-      media.forEach((m) => { if (!grouped.has(m.slotId)) grouped.set(m.slotId, []); grouped.get(m.slotId).push(m); });
+      const grouped = new Map(); media.forEach((m) => { if (!grouped.has(m.slotId)) grouped.set(m.slotId, []); grouped.get(m.slotId).push(m); });
       const allIds = new Set([...grouped.keys(), ...folders.map((f) => f.slotId)]);
       const grid = document.getElementById('gallery-folders-grid'); grid.innerHTML = '';
       document.getElementById('gallery-empty-state').classList.toggle('hidden', allIds.size > 0);
-
       for (const sid of allIds) {
-        const items = (grouped.get(sid) || []).sort((a, b) => b.createdAt - a.createdAt);
-        const info = getFolderInfo(sid, folders);
-        const p = items.filter((i) => i.type === 'image').length, v = items.filter((i) => i.type === 'video').length;
-        const latest = items[0];
-        let thumb = '';
+        const items = (grouped.get(sid) || []).sort((a, b) => b.createdAt - a.createdAt), info = getFolderInfo(sid, folders);
+        const latest = items[0]; let thumb = '';
         if (latest?.blob) {
           const u = URL.createObjectURL(latest.blob); galleryUrls.push(u);
-          thumb = latest.type === 'image'
-            ? `<img src="${u}" class="w-full h-full object-cover" alt="${escapeHtml(info.displayName)}" />`
-            : `<video src="${u}" class="w-full h-full object-cover" muted playsinline></video><div class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-9 h-9 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-sm shadow">▶</span></div>`;
-        } else {
-          const s = slots.find((x) => x.id === sid);
-          thumb = `<img src="${s?.iconDataUrl || FALLBACK_AVATAR_SVG}" class="w-full h-full object-cover opacity-80" alt="${escapeHtml(info.displayName)}" />`;
-        }
-        const card = document.createElement('div');
-        card.className = 'card-solid rounded-3xl overflow-hidden flex flex-col';
-        card.innerHTML = `
-          <button type="button" data-open class="relative w-full aspect-[4/3] bg-slate-900/10 overflow-hidden text-left">${thumb}</button>
-          <div class="p-2.5 flex flex-col gap-1.5 flex-1">
-            <button type="button" data-open class="text-left min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHtml(info.displayName)}</div>
-              ${info.hasCustom ? `<div class="text-[9.5px] truncate opacity-70">Original: ${escapeHtml(info.defaultName)}</div>` : ''}
-              <div class="text-[10px] font-semibold mt-0.5" style="color: var(--text-muted);">${p} ${p === 1 ? 'foto' : 'fotos'} • ${v} ${v === 1 ? 'vídeo' : 'vídeos'}</div>
-            </button>
-            <div class="flex items-center gap-1 mt-auto pt-1">
-              <button type="button" data-rename class="btn-soft rounded-lg px-2 py-1 text-[10px] font-bold flex-1">✏️ Renomear</button>
-              ${info.hasCustom ? `<button type="button" data-restore class="btn-soft rounded-lg px-2 py-1 text-[10px] font-bold" title="Restaurar nome">↺</button>` : ''}
-            </div>
-          </div>`;
-        card.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => {
-          curFolderId = sid; curGFilter = 'all';
-          document.querySelectorAll('.gfilter-btn').forEach((fb) => fb.classList.toggle('active', fb.dataset.gfilter === 'all'));
-          renderGallery();
-        }));
+          thumb = latest.type === 'image' ? `<img src="${u}" class="w-full h-full object-cover" alt="" />` : `<video src="${u}" class="w-full h-full object-cover" muted playsinline></video>`;
+        } else { thumb = `<img src="${slots.find((x) => x.id === sid)?.iconDataUrl || FALLBACK_AVATAR_SVG}" class="w-full h-full object-cover opacity-80" alt="" />`; }
+        const card = document.createElement('div'); card.className = 'card-solid rounded-3xl overflow-hidden flex flex-col';
+        card.innerHTML = `<button type="button" data-open class="relative w-full aspect-[4/3] bg-slate-900/10 overflow-hidden">${thumb}</button><div class="p-2.5 flex flex-col gap-1.5 flex-1"><button type="button" data-open class="text-left min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(info.displayName)}</div></button><div class="flex items-center gap-1 mt-auto pt-1"><button type="button" data-rename class="btn-soft rounded-lg px-2 py-1 text-[10px] font-bold flex-1">✏️ Renomear</button></div></div>`;
+        card.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => { curFolderId = sid; curGFilter = 'all'; renderGallery(); }));
         card.querySelector('[data-rename]').addEventListener('click', () => openRenameModal(info));
-        const rb = card.querySelector('[data-restore]'); if (rb) rb.addEventListener('click', () => restoreFolderName(sid));
         grid.appendChild(card);
       }
     }
-
     async function renderOpenFolder(slotId, media, folders) {
       document.getElementById('gallery-folders-view').classList.add('hidden');
       document.getElementById('gallery-folder-view').classList.remove('hidden');
       const info = getFolderInfo(slotId, folders);
       document.getElementById('gallery-folder-title').textContent = info.displayName;
-      const orig = document.getElementById('gallery-folder-original'), rBtn = document.getElementById('btn-gallery-restore-open');
-      if (info.hasCustom) { orig.textContent = `Original: ${info.defaultName}`; orig.classList.remove('hidden'); rBtn.classList.remove('hidden'); }
-      else { orig.classList.add('hidden'); rBtn.classList.add('hidden'); }
-
       const items = media.filter((m) => m.slotId === slotId && (curGFilter === 'all' || m.type === curGFilter)).sort((a, b) => b.createdAt - a.createdAt);
       document.getElementById('gallery-folder-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
       const grid = document.getElementById('gallery-media-grid'); grid.innerHTML = '';
@@ -2453,92 +2080,50 @@
         const u = URL.createObjectURL(item.blob); galleryUrls.push(u);
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'relative rounded-2xl overflow-hidden border bg-black/10 gallery-thumb w-full';
-        const posterAttr = item.posterDataUrl ? ` poster="${escapeHtml(item.posterDataUrl)}"` : '';
-        btn.innerHTML = item.type === 'image'
-          ? `<img src="${u}" class="w-full h-full object-cover" alt="${escapeHtml(item.fileName)}" />`
-          : `<video src="${u}#t=0.1"${posterAttr} class="w-full h-full object-cover" preload="metadata" muted playsinline></video><div class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-9 h-9 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-sm shadow">▶</span></div><span class="absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 text-[9px] font-bold bg-black/70 text-white font-mono">${formatDuration(item.durationSec)}</span>`;
-        btn.addEventListener('click', () => openLightbox(item));
-        grid.appendChild(btn);
+        btn.innerHTML = item.type === 'image' ? `<img src="${u}" class="w-full h-full object-cover" alt="" />` : `<video src="${u}#t=0.1" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>`;
+        btn.addEventListener('click', () => openLightbox(item)); grid.appendChild(btn);
       });
     }
     function closeMediaModal(modalEl, videoEl, imgEl) {
       if (!modalEl) return;
-      if (videoEl) {
-        try { videoEl.pause(); } catch {}
-        videoEl.removeAttribute('src');
-        try { videoEl.load(); } catch {}
-        videoEl.classList.add('hidden');
-      }
-      if (imgEl) {
-        imgEl.removeAttribute('src');
-        imgEl.classList.add('hidden');
-      }
-      modalEl.classList.add('hidden');
-      modalEl.style.display = 'none';
-      if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} lbUrl = null; }
-      lbItem = null;
+      if (videoEl) { try { videoEl.pause(); } catch {} videoEl.removeAttribute('src'); try { videoEl.load(); } catch {} videoEl.classList.add('hidden'); }
+      if (imgEl) { imgEl.removeAttribute('src'); imgEl.classList.add('hidden'); }
+      modalEl.classList.add('hidden'); modalEl.style.display = 'none';
+      if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} lbUrl = null; } lbItem = null;
     }
-
     function openLightbox(item) {
-      lbItem = item;
-      if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} }
+      lbItem = item; if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} }
       lbUrl = URL.createObjectURL(item.blob);
       document.getElementById('lightbox-filename').textContent = item.fileName || 'mídia';
-      document.getElementById('lightbox-meta').textContent = new Date(item.createdAt).toLocaleString('pt-BR') + (item.type === 'video' ? ` • ${formatDuration(item.durationSec)}` : '');
-      const modalEl = document.getElementById('gallery-lightbox');
-      const img = document.getElementById('lightbox-img'), vid = document.getElementById('lightbox-video');
+      document.getElementById('lightbox-meta').textContent = new Date(item.createdAt).toLocaleString('pt-BR');
+      const modalEl = document.getElementById('gallery-lightbox'), img = document.getElementById('lightbox-img'), vid = document.getElementById('lightbox-video');
       modalEl.style.display = '';
-      if (item.type === 'image') {
-        img.src = lbUrl; img.classList.remove('hidden');
-        vid.pause(); vid.removeAttribute('src'); vid.classList.add('hidden');
-      } else {
-        if (item.posterDataUrl) vid.poster = item.posterDataUrl;
-        vid.src = lbUrl; vid.classList.remove('hidden');
-        img.removeAttribute('src'); img.classList.add('hidden');
-      }
+      if (item.type === 'image') { img.src = lbUrl; img.classList.remove('hidden'); vid.classList.add('hidden'); }
+      else { vid.src = lbUrl; vid.classList.remove('hidden'); img.classList.add('hidden'); }
       modalEl.classList.remove('hidden');
     }
-
-    function closeLightbox() {
-      closeMediaModal(
-        document.getElementById('gallery-lightbox'),
-        document.getElementById('lightbox-video'),
-        document.getElementById('lightbox-img')
-      );
-    }
-
+    function closeLightbox() { closeMediaModal(document.getElementById('gallery-lightbox'), document.getElementById('lightbox-video'), document.getElementById('lightbox-img')); }
     async function restoreFolderName(slotId) {
       const f = (await idbGet('folders', slotId)) || { slotId, defaultName: slots.find((s) => s.id === slotId)?.name || 'Personagem', customName: null };
-      f.customName = null;
-      await idbPut('folders', f);
-      showToast('Nome original restaurado!', 'success');
-      renderGallery();
+      f.customName = null; await idbPut('folders', f); showToast('Nome original restaurado!', 'success'); renderGallery();
     }
 
-    // ==================== QR VIEW & SCAN ====================
     let qrViewSlot = null;
     function openQRView(slot) {
-      qrViewSlot = slot;
-      document.getElementById('qr-view-title').textContent = slot.name;
+      qrViewSlot = slot; document.getElementById('qr-view-title').textContent = slot.name;
       document.getElementById('qr-view-code-input').value = slot.code || '';
       renderQRToCanvas(document.getElementById('qr-view-canvas'), slot.code, 200, document.getElementById('qr-view-color').value, true);
       document.getElementById('qr-view-modal').classList.remove('hidden');
     }
-
-    const qrVideo = document.getElementById('qr-video'), qrOverlay = document.getElementById('qr-overlay-canvas');
-    let lastQRAt = 0;
+    const qrVideo = document.getElementById('qr-video'), qrOverlay = document.getElementById('qr-overlay-canvas'); let lastQRAt = 0;
     async function startQRCamera() {
       try {
         if (qrCameraStream) return;
         qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        qrVideo.srcObject = qrCameraStream; await qrVideo.play();
-        document.getElementById('qr-no-cam').classList.add('hidden'); scanQRLoop();
+        qrVideo.srcObject = qrCameraStream; await qrVideo.play(); document.getElementById('qr-no-cam').classList.add('hidden'); scanQRLoop();
       } catch { document.getElementById('qr-no-cam').classList.remove('hidden'); }
     }
-    function stopQRCamera() {
-      if (qrScanRaf) cancelAnimationFrame(qrScanRaf);
-      if (qrCameraStream) { qrCameraStream.getTracks().forEach((t) => t.stop()); qrCameraStream = null; }
-    }
+    function stopQRCamera() { if (qrScanRaf) cancelAnimationFrame(qrScanRaf); if (qrCameraStream) { qrCameraStream.getTracks().forEach((t) => t.stop()); qrCameraStream = null; } }
     function scanQRLoop() {
       if (!qrCameraStream) return;
       if (qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA && typeof window.jsQR === 'function') {
@@ -2549,8 +2134,7 @@
           const m = slots.find((s) => (s.code || '').toUpperCase() === code.data.trim().toUpperCase());
           if (m) { lastQRAt = Date.now(); invokeQR(m); }
         }
-      }
-      qrScanRaf = requestAnimationFrame(scanQRLoop);
+      } qrScanRaf = requestAnimationFrame(scanQRLoop);
     }
     async function invokeQR(slot) {
       await loadSlotIntoAR(slot); switchTab('ar');
@@ -2560,44 +2144,12 @@
       t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
-    // ==================== EXPORTAÇÃO HTML LIMPA (SEM SCRIPTS INJETADOS / BLOBS) ====================
-    function getFullHTML() {
-      const cloned = document.documentElement.cloneNode(true);
-      cloned.querySelectorAll('[data-bard-client-injected], #splash-screen').forEach((el) => el.remove());
-      const manifest = cloned.querySelector('#dynamic-manifest');
-      if (manifest && (manifest.getAttribute('href') || '').startsWith('blob:')) {
-        manifest.setAttribute('href', '');
-      }
-      const c = cloned.querySelector('#three-canvas');
-      if (c) {
-        c.removeAttribute('data-engine');
-        c.removeAttribute('width');
-        c.removeAttribute('height');
-        c.removeAttribute('style');
-      }
-      document.querySelectorAll('.chk-watermark-toggle').forEach((chk) => {
-        chk.checked = watermarkEnabled;
-        chk.addEventListener('change', (e) => setWatermarkEnabled(e.target.checked));
-      });
-      cloned.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === 'ar'));
-      ['apk-modal', 'browser-modal', 'slot-modal', 'qr-view-modal', 'sim-qr-modal', 'confirm-modal', 'gallery-rename-modal', 'gallery-lightbox'].forEach((id) => {
-        const m = cloned.querySelector('#' + id);
-        if (m) m.classList.add('hidden');
-      });
-      return '<!DOCTYPE html>\n' + cloned.outerHTML;
-    }
-
+    function getFullHTML() { return '<!DOCTYPE html>\n' + document.documentElement.outerHTML; }
     function downloadHTML(filename = 'DreArNime.html') {
-      const html = getFullHTML();
-      if (window.DreArNimeNative && typeof window.DreArNimeNative.saveDataUrl === 'function') {
-        try { window.DreArNimeNative.saveDataUrl('data:text/html;charset=utf-8,' + encodeURIComponent(html), filename); showToast(`${filename} salvo!`, 'success'); return; } catch {}
-      }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); a.download = filename;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([getFullHTML()], { type: 'text/html;charset=utf-8' })); a.download = filename;
       document.body.appendChild(a); a.click(); a.remove();
-      showToast('Iniciando download... se não salvar, use Compartilhar / Copiar.', 'info');
     }
 
-    // ==================== BIND DE TODOS OS EVENTOS DE UI ====================
     function bindUIEvents() {
       document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
       document.getElementById('btn-theme-settings').addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
@@ -2609,7 +2161,6 @@
       document.getElementById('btn-open-transform').addEventListener('click', () => openDrawer('drawer-transform'));
       document.querySelectorAll('[data-close-drawer]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.closeDrawer).classList.add('hidden')));
 
-      // Sincroniza checkboxes de ocultar círculo/sombra na captura
       document.querySelectorAll('.chk-hide-ring-capture').forEach((chk) => {
         chk.addEventListener('change', (e) => {
           hideRingOnCapture = e.target.checked;
@@ -2618,6 +2169,7 @@
       });
 
       document.getElementById('btn-bg-camera').addEventListener('click', async () => {
+        if (xrSession) { await xrSession.end(); }
         try {
           if (arCameraStream) arCameraStream.getTracks().forEach((t) => t.stop());
           arCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arFacingMode }, audio: false });
@@ -2626,7 +2178,8 @@
           document.getElementById('btn-flip-cam').classList.remove('hidden');
         } catch { showToast('Câmera indisponível.', 'info'); }
       });
-      document.getElementById('btn-bg-char').addEventListener('click', () => {
+      document.getElementById('btn-bg-char').addEventListener('click', async () => {
+        if (xrSession) { await xrSession.end(); }
         isCameraBgMode = false;
         if (arCameraStream) { arCameraStream.getTracks().forEach((t) => t.stop()); arCameraStream = null; }
         videoEl.classList.add('hidden'); document.getElementById('btn-flip-cam').classList.add('hidden');
@@ -2634,497 +2187,176 @@
         if (s?.bgDataUrl) bgImgEl.classList.remove('hidden'); else bgImgEl.classList.add('hidden');
       });
       document.getElementById('btn-flip-cam').addEventListener('click', () => {
-        arFacingMode = arFacingMode === 'environment' ? 'user' : 'environment';
-        document.getElementById('btn-bg-camera').click();
+        arFacingMode = arFacingMode === 'environment' ? 'user' : 'environment'; document.getElementById('btn-bg-camera').click();
       });
 
       document.getElementById('btn-snapshot').addEventListener('click', () => {
         const st = document.getElementById('ar-stage'), w = st.clientWidth || 720, h = st.clientHeight || 1280;
         const out = document.createElement('canvas'); out.width = w; out.height = h;
         drawCompositeFrame(out.getContext('2d'), w, h, hideRingOnCapture);
-        out.toBlob(async (b) => {
-          if (b) await saveMediaToGallery(activeSlotId, 'image', b, 'image/png', `DreArNime-${Date.now()}.png`, 0);
-          showToast('Foto salva na Galeria! 📸', 'success');
-        }, 'image/png');
+        out.toBlob(async (b) => { if (b) await saveMediaToGallery(activeSlotId, 'image', b, 'image/png', `DreArNime-${Date.now()}.png`, 0); showToast('Foto salva na Galeria! 📸', 'success'); }, 'image/png');
       });
       document.getElementById('btn-record-video').addEventListener('click', () => { if (isRecording) stopRecording(); else startRecording(); });
       document.getElementById('btn-rec-mic').addEventListener('click', (e) => toggleMicCapture(e.currentTarget));
-      document.getElementById('btn-lightbox-close').addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        closeLightbox();
-      });
-      document.getElementById('gallery-lightbox').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeLightbox();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !document.getElementById('gallery-lightbox').classList.contains('hidden')) {
-          closeLightbox();
-        }
-      });
-      document.getElementById('btn-lightbox-download').addEventListener('click', async () => {
-        if (!lbItem) return;
-        await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media');
-      });
-      document.getElementById('btn-lightbox-share').addEventListener('click', async () => {
-        if (!lbItem) return;
-        await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media');
+
+      document.getElementById('btn-lightbox-close').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeLightbox(); });
+      document.getElementById('gallery-lightbox').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('gallery-lightbox').classList.contains('hidden')) closeLightbox(); });
+      document.getElementById('btn-lightbox-download').addEventListener('click', async () => { if (lbItem) await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media'); });
+      document.getElementById('btn-lightbox-share').addEventListener('click', async () => { if (lbItem) await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media'); });
+
+      // Botões WebXR Hit-Test
+      document.getElementById('btn-webxr-start').addEventListener('click', startWebXRSession);
+      document.getElementById('btn-xr-exit').addEventListener('click', () => { if (xrSession) xrSession.end(); });
+      document.getElementById('btn-xr-reposition').addEventListener('click', () => {
+        if (!xrSession) return;
+        xrPlaced = false;
+        characterRoot.visible = false;
+        shadowRingGroup.visible = false;
+        document.getElementById('xr-banner-text').textContent = '🌐 Aponte para o chão e toque no círculo para fixar';
+        document.getElementById('btn-xr-reposition').classList.add('hidden');
       });
 
-      // Controles de animação embutida (GLB / FBX / VRM)
-      document.getElementById('pose-source-select').addEventListener('change', (e) => {
-        poseSource = e.target.value;
-        const clipSel = document.getElementById('anim-clip-select');
-        if (poseSource === 'embedded' && currentActions.length > 0) {
-          clipSel.classList.remove('hidden');
-          if (activeAction) activeAction.stop();
-          const idx = parseInt(clipSel.value || '0', 10) || 0;
-          activeAction = currentActions[idx] || currentActions[0];
-          activeAction?.reset().play();
-        } else {
-          clipSel.classList.add('hidden');
-          if (activeAction) activeAction.stop();
+      document.getElementById('btn-lock-anchor').addEventListener('click', () => {
+        anchorLocked = !anchorLocked; if (controls && !xrSession) controls.enabled = !anchorLocked;
+        document.getElementById('lock-anchor-label').textContent = anchorLocked ? 'Travada ✓' : 'Fixar Âncora';
+        showToast(anchorLocked ? 'Âncora travada!' : 'Âncora destravada.', 'info');
+      });
+      document.getElementById('btn-gyro-toggle').addEventListener('click', async () => {
+        if (gyroEnabled) {
+          gyroEnabled = false; gyroBaseAlpha = null; window.removeEventListener('deviceorientation', handleDeviceOrientation);
+          document.getElementById('gyro-label').textContent = 'Giroscópio 360°'; return;
         }
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+          }
+          gyroEnabled = true; gyroBaseAlpha = null; window.addEventListener('deviceorientation', handleDeviceOrientation);
+          document.getElementById('gyro-label').textContent = 'Giroscópio ON ✓';
+        } catch {}
       });
-      document.getElementById('anim-clip-select').addEventListener('change', (e) => {
-        const idx = parseInt(e.target.value, 10) || 0;
-        if (activeAction) activeAction.stop();
-        activeAction = currentActions[idx] || null;
-        if (activeAction) activeAction.reset().play();
+      document.getElementById('btn-toggle-anchor-ring').addEventListener('click', () => {
+        showAnchorRing = !showAnchorRing; if (shadowRingGroup) shadowRingGroup.visible = showAnchorRing;
+        document.getElementById('anchor-ring-label').textContent = showAnchorRing ? 'Visível' : 'Oculta';
       });
-      document.getElementById('btn-anim-toggle').addEventListener('click', (e) => {
-        animPlaying = !animPlaying;
-        e.currentTarget.textContent = animPlaying ? '⏸' : '▶️';
+      document.getElementById('btn-place-floor').addEventListener('click', () => {
+        if (anchorLocked) return;
+        placeMode = true; document.getElementById('place-mode-banner').classList.remove('hidden'); document.getElementById('drawer-anchor').classList.add('hidden');
       });
+      document.getElementById('btn-cancel-place').addEventListener('click', () => { placeMode = false; document.getElementById('place-mode-banner').classList.add('hidden'); });
 
-      // Raycast no chão para posicionar quando placeMode está ativo
       canvas.addEventListener('pointerdown', (e) => {
-        if (!placeMode || !webglReady || !camera || !characterRoot || anchorLocked) return;
+        if (!placeMode || xrSession || !webglReady || !camera || !characterRoot || anchorLocked) return;
         const rect = canvas.getBoundingClientRect();
         pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointerNDC, camera);
         if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
-          const px = THREE.MathUtils.clamp(hitPoint.x, -3, 3);
-          const pz = THREE.MathUtils.clamp(hitPoint.z, -4, 3);
-          applyTransformUI({
-            scale: parseFloat(document.getElementById('ctrl-scale').value) || 1,
-            px,
-            py: parseFloat(document.getElementById('ctrl-py').value) || 0,
-            pz,
-            ry: parseFloat(document.getElementById('ctrl-ry').value) || 0
-          });
-          placeMode = false;
-          document.getElementById('place-mode-banner').classList.add('hidden');
-          showToast('Posicionado no chão! 🎯', 'success');
+          applyTransformUI({ scale: parseFloat(document.getElementById('ctrl-scale').value) || 1, px: THREE.MathUtils.clamp(hitPoint.x, -3, 3), py: parseFloat(document.getElementById('ctrl-py').value) || 0, pz: THREE.MathUtils.clamp(hitPoint.z, -4, 3), ry: parseFloat(document.getElementById('ctrl-ry').value) || 0 });
+          placeMode = false; document.getElementById('place-mode-banner').classList.add('hidden'); showToast('Posicionado no chão! 🎯', 'success');
         }
       });
 
+      // Restante dos eventos de UI (modelo, texturas, poses, transform, modais)
       document.getElementById('quick-model-upload').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []); if (!files.length) return;
         const exts = ['vrm', 'glb', 'gltf', 'fbx', 'obj', 'dae', 'stl', 'ply'];
         const mf = files.find((f) => exts.includes((f.name.split('.').pop() || '').toLowerCase()));
         const tfs = files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name));
         if (mf) {
-          const ns = {
-            id: 'slot-' + Date.now(), name: mf.name.replace(/\.[^/.]+$/, ''), author: 'Importado',
-            code: generateQRCodeText(), type: (mf.name.split('.').pop() || 'GLB').toUpperCase(),
-            iconDataUrl: FALLBACK_AVATAR_SVG, bgDataUrl: null, modelName: mf.name, hasModel: true,
-            favoritePose: 'neutral', calibration: { ...calib }, transform: { scale: 1, px: 0, py: 0, pz: 0, ry: 0 }
-          };
-          await idbPut('slots', ns);
-          await idbPut('models', { id: ns.id, blob: mf });
+          const ns = { id: 'slot-' + Date.now(), name: mf.name.replace(/\.[^/.]+$/, ''), author: 'Importado', code: generateQRCodeText(), type: (mf.name.split('.').pop() || 'GLB').toUpperCase(), iconDataUrl: FALLBACK_AVATAR_SVG, bgDataUrl: null, modelName: mf.name, hasModel: true, favoritePose: 'neutral', calibration: { ...calib }, transform: { scale: 1, px: 0, py: 0, pz: 0, ry: 0 } };
+          await idbPut('slots', ns); await idbPut('models', { id: ns.id, blob: mf });
           if (tfs.length) await idbPut('textures', { slotId: ns.id, items: tfs.map((f) => ({ name: f.name, type: f.type, blob: f })) });
-          slots.push(ns); await loadSlotIntoAR(ns); renderSlotsGrid();
-          showToast(`Modelo "${ns.name}" carregado!`, 'success');
+          slots.push(ns); await loadSlotIntoAR(ns); renderSlotsGrid(); showToast(`Modelo "${ns.name}" carregado!`, 'success');
         } else if (tfs.length) {
           const prev = (await idbGet('textures', activeSlotId))?.items || [];
           await idbPut('textures', { slotId: activeSlotId, items: prev.concat(tfs.map((f) => ({ name: f.name, type: f.type, blob: f }))) });
-          await loadTexturesForSlot(activeSlotId);
-          if (currentModelObj) autoApplyTextures(currentModelObj);
-          showToast(`${tfs.length} textura(s) aplicada(s)!`, 'success');
-        }
-        e.target.value = '';
+          await loadTexturesForSlot(activeSlotId); if (currentModelObj) autoApplyTextures(currentModelObj);
+        } e.target.value = '';
       });
-
       document.getElementById('ar-texture-upload').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []); if (!files.length) return;
         const prev = (await idbGet('textures', activeSlotId))?.items || [];
         await idbPut('textures', { slotId: activeSlotId, items: prev.concat(files.map((f) => ({ name: f.name, type: f.type, blob: f }))) });
-        await loadTexturesForSlot(activeSlotId);
-        if (currentModelObj) autoApplyTextures(currentModelObj);
-        showToast(`${files.length} textura(s) salva(s)!`, 'success');
-        e.target.value = '';
+        await loadTexturesForSlot(activeSlotId); if (currentModelObj) autoApplyTextures(currentModelObj); e.target.value = '';
       });
       document.getElementById('btn-apply-first-tex-all').addEventListener('click', () => {
-        const first = Array.from(loadedTexturesMap.values())[0];
-        if (!first || !currentModelObj) return showToast('Carregue uma textura primeiro.', 'info');
+        const first = Array.from(loadedTexturesMap.values())[0]; if (!first || !currentModelObj) return;
         collectMaterials(currentModelObj).forEach((m) => { m.map = first.tex; m.color?.setHex(0xffffff); m.needsUpdate = true; });
-        normalizeMaterials(currentModelObj, false, true); showToast(`"${first.name}" aplicada!`, 'success');
+        normalizeMaterials(currentModelObj, false, true);
       });
-      document.getElementById('btn-anime-bright-fix').addEventListener('click', () => {
-        if (currentModelObj) { normalizeMaterials(currentModelObj, true, true); showToast('Brilho Anime ajustado!', 'success'); }
-      });
-      document.getElementById('btn-clear-ar-textures').addEventListener('click', async () => {
-        await idbDelete('textures', activeSlotId); loadedTexturesMap.clear();
-        if (currentModelObj) normalizeMaterials(currentModelObj, true, false);
-        renderARTexturesUI(); showToast('Texturas removidas.', 'info');
-      });
-      ['chk-tex-flipy', 'chk-tex-doubleside', 'chk-tex-alphatest', 'ctrl-tex-alphatest'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', () => {
-          texOpts.flipY = document.getElementById('chk-tex-flipy').checked;
-          texOpts.doubleSide = document.getElementById('chk-tex-doubleside').checked;
-          texOpts.alphaTest = document.getElementById('chk-tex-alphatest').checked;
-          texOpts.alphaThreshold = parseFloat(document.getElementById('ctrl-tex-alphatest').value);
-          document.getElementById('val-alphatest').textContent = texOpts.alphaThreshold.toFixed(2);
-          loadedTexturesMap.forEach((e) => { e.tex.flipY = texOpts.flipY; e.tex.needsUpdate = true; });
-          if (currentModelObj) normalizeMaterials(currentModelObj, false, true);
-        });
-      });
-
-      document.getElementById('ctrl-neutral-arm-spread').addEventListener('input', (e) => {
-        calib.neutralArmSpread = parseFloat(e.target.value);
-        document.getElementById('jv-neutralArmSpread').textContent = calib.neutralArmSpread.toFixed(2);
-        try { localStorage.setItem('drearnime-arm-spread', String(calib.neutralArmSpread)); } catch {}
-      });
-      document.getElementById('btn-reset-pose').addEventListener('click', () => { activePoseId = 'neutral'; renderPosesGrid(); });
-      document.getElementById('btn-flip-forward').addEventListener('click', () => {
-        calib.flipForward = !calib.flipForward; document.getElementById('lbl-flip-fwd').textContent = calib.flipForward ? 'Invertido' : 'Normal';
-      });
-      document.getElementById('btn-recalibrate-arms').addEventListener('click', () => {
-        if (currentModelObj) { inspectSkeleton(currentModelObj, currentVRM); applyPoseToRig(activePoseId, clock.elapsedTime, 0.016, true); showToast('Recalibrado!', 'success'); }
-      });
-      document.getElementById('btn-save-calib').addEventListener('click', async () => {
-        const s = slots.find((x) => x.id === activeSlotId); if (!s) return;
-        s.calibration = { ...calib }; await idbPut('slots', s); showToast('Calibração salva!', 'success');
-      });
-      document.querySelectorAll('.joint-slider').forEach((sl) => sl.addEventListener('input', () => {
-        manual[sl.dataset.joint] = parseFloat(sl.value);
-        document.getElementById('jv-' + sl.dataset.joint).textContent = Math.round(sl.value) + '°';
-        activePoseId = 'custom'; renderPosesGrid();
-      }));
-      document.getElementById('btn-reset-manual-joints').addEventListener('click', () => {
-        Object.keys(manual).forEach((k) => { manual[k] = 0; const el = document.getElementById('jv-' + k); if (el) el.textContent = '0°'; });
-        document.querySelectorAll('.joint-slider').forEach((s) => s.value = 0);
-      });
+      document.getElementById('btn-anime-bright-fix').addEventListener('click', () => { if (currentModelObj) normalizeMaterials(currentModelObj, true, true); });
+      document.getElementById('btn-clear-ar-textures').addEventListener('click', async () => { await idbDelete('textures', activeSlotId); loadedTexturesMap.clear(); renderARTexturesUI(); });
 
       ['ctrl-scale', 'ctrl-px', 'ctrl-py', 'ctrl-pz', 'ctrl-ry'].forEach((id) => document.getElementById(id).addEventListener('input', () => applyTransformUI({
-        scale: parseFloat(document.getElementById('ctrl-scale').value),
-        px: parseFloat(document.getElementById('ctrl-px').value),
-        py: parseFloat(document.getElementById('ctrl-py').value),
-        pz: parseFloat(document.getElementById('ctrl-pz').value),
-        ry: parseFloat(document.getElementById('ctrl-ry').value)
+        scale: parseFloat(document.getElementById('ctrl-scale').value), px: parseFloat(document.getElementById('ctrl-px').value),
+        py: parseFloat(document.getElementById('ctrl-py').value), pz: parseFloat(document.getElementById('ctrl-pz').value), ry: parseFloat(document.getElementById('ctrl-ry').value)
       })));
       document.getElementById('btn-reset-transform').addEventListener('click', () => { applyTransformUI({ scale: 1, px: 0, py: 0, pz: 0, ry: 0 }); if (camera) camera.position.set(0, 1.15, 3.15); });
       document.getElementById('btn-save-transform').addEventListener('click', async () => {
         const s = slots.find((x) => x.id === activeSlotId); if (!s) return;
         s.transform = { scale: parseFloat(document.getElementById('ctrl-scale').value), px: parseFloat(document.getElementById('ctrl-px').value), py: parseFloat(document.getElementById('ctrl-py').value), pz: parseFloat(document.getElementById('ctrl-pz').value), ry: parseFloat(document.getElementById('ctrl-ry').value) };
-        s.favoritePose = activePoseId; s.calibration = { ...calib }; await idbPut('slots', s); showToast('Transformação salva!', 'success');
+        await idbPut('slots', s); showToast('Transformação salva!', 'success');
       });
 
       document.querySelectorAll('.orbit-btn').forEach((b) => b.addEventListener('click', () => {
-        if (!camera || !controls || !characterRoot || anchorLocked) return;
+        if (!camera || !controls || !characterRoot || anchorLocked || xrSession) return;
         const rad = THREE.MathUtils.degToRad(parseFloat(b.dataset.orbit)) + characterRoot.rotation.y;
         const dist = camera.position.distanceTo(controls.target) || 3.15;
         camera.position.x = controls.target.x + Math.sin(rad) * dist; camera.position.z = controls.target.z + Math.cos(rad) * dist;
       }));
 
-      // Ancorar 360°: WebXR, Lock, Gyro, Sombra
-      document.getElementById('btn-webxr-start').addEventListener('click', async () => {
-        if (!navigator.xr || !navigator.xr.isSessionSupported) {
-          showToast('WebXR indisponível neste navegador. Use a Câmera AR!', 'info');
-          return;
-        }
-        try {
-          const ok = await navigator.xr.isSessionSupported('immersive-ar');
-          if (!ok) {
-            showToast('ARCore/WebXR não suportado aqui. Use a Câmera AR!', 'info');
-            return;
-          }
-          showToast('WebXR ARCore detectado! Iniciando câmera AR...', 'success');
-          document.getElementById('btn-bg-camera').click();
-        } catch {
-          showToast('Não foi possível iniciar o WebXR.', 'info');
-        }
-      });
-
-      document.getElementById('btn-lock-anchor').addEventListener('click', () => {
-        anchorLocked = !anchorLocked;
-        if (controls) controls.enabled = !anchorLocked;
-        document.getElementById('lock-anchor-label').textContent = anchorLocked ? 'Travada ✓' : 'Fixar Âncora';
-        showToast(anchorLocked ? 'Âncora travada!' : 'Âncora destravada.', 'info');
-      });
-
-      document.getElementById('btn-gyro-toggle').addEventListener('click', async () => {
-        if (gyroEnabled) {
-          gyroEnabled = false; gyroBaseAlpha = null;
-          window.removeEventListener('deviceorientation', handleDeviceOrientation);
-          document.getElementById('gyro-label').textContent = 'Giroscópio 360°';
-          showToast('Giroscópio desativado.', 'info');
-          return;
-        }
-        try {
-          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-            const res = await DeviceOrientationEvent.requestPermission();
-            if (res !== 'granted') { showToast('Permissão de giroscópio negada.', 'info'); return; }
-          }
-          gyroEnabled = true; gyroBaseAlpha = null;
-          window.addEventListener('deviceorientation', handleDeviceOrientation);
-          document.getElementById('gyro-label').textContent = 'Giroscópio ON ✓';
-          showToast('Giroscópio 360° ativado!', 'success');
-        } catch {
-          showToast('Giroscópio indisponível neste dispositivo.', 'info');
-        }
-      });
-
-      document.getElementById('btn-toggle-anchor-ring').addEventListener('click', () => {
-        showAnchorRing = !showAnchorRing;
-        if (shadowRingGroup) shadowRingGroup.visible = showAnchorRing;
-        document.getElementById('anchor-ring-label').textContent = showAnchorRing ? 'Visível' : 'Oculta';
-      });
-      document.getElementById('btn-place-floor').addEventListener('click', () => {
-        if (anchorLocked) { showToast('Destrave a âncora primeiro.', 'info'); return; }
-        placeMode = true;
-        document.getElementById('place-mode-banner').classList.remove('hidden');
-        document.getElementById('drawer-anchor').classList.add('hidden');
-      });
-      document.getElementById('btn-cancel-place').addEventListener('click', () => {
-        placeMode = false;
-        document.getElementById('place-mode-banner').classList.add('hidden');
-      });
-
-      // APK / Navegador Modais
-      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
-      const apkModal = document.getElementById('apk-modal'), browserModal = document.getElementById('browser-modal');
-      document.getElementById('btn-open-apk-top').addEventListener('click', () => apkModal.classList.remove('hidden'));
-      document.getElementById('btn-open-apk-settings').addEventListener('click', () => apkModal.classList.remove('hidden'));
-      document.getElementById('btn-close-apk-modal').addEventListener('click', () => apkModal.classList.add('hidden'));
-      document.getElementById('btn-install-pwa').addEventListener('click', async () => {
-        if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
-        else document.getElementById('pwa-install-hint').classList.remove('hidden');
-      });
+      document.getElementById('btn-open-apk-top').addEventListener('click', () => document.getElementById('apk-modal').classList.remove('hidden'));
+      document.getElementById('btn-open-apk-settings').addEventListener('click', () => document.getElementById('apk-modal').classList.remove('hidden'));
+      document.getElementById('btn-close-apk-modal').addEventListener('click', () => document.getElementById('apk-modal').classList.add('hidden'));
       document.getElementById('btn-download-html').addEventListener('click', () => downloadHTML('DreArNime.html'));
-      document.getElementById('btn-share-html').addEventListener('click', async () => {
-        const html = getFullHTML();
-        const file = new File([html], 'DreArNime.html', { type: 'text/html' });
-        if (navigator.canShare?.({ files: [file] })) {
-          try { await navigator.share({ title: 'DreArNime.html', files: [file] }); showToast('Compartilhado!', 'success'); return; } catch (e) { if (e?.name === 'AbortError') return; }
-        }
-        downloadHTML('DreArNime.html');
-      });
-      document.getElementById('btn-copy-html').addEventListener('click', async () => {
-        const html = getFullHTML();
-        try { await navigator.clipboard.writeText(html); showToast('Código HTML copiado! 📋', 'success'); }
-        catch {
-          const ta = document.createElement('textarea'); ta.value = html; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); showToast('Código HTML copiado! 📋', 'success'); } catch { showToast('Falha ao copiar.', 'error'); }
-          ta.remove();
-        }
-      });
-      document.getElementById('chk-preview-app-mode').addEventListener('change', (e) => {
-        previewAppMode = e.target.checked;
-        try { localStorage.setItem('drearnime_preview_app', previewAppMode ? '1' : '0'); } catch {}
-        applyAppModeUI();
-      });
-
-      const openBrowserModal = () => {
-        const url = location.href.split('?')[0];
-        document.getElementById('input-web-url').value = url;
-        renderQRToCanvas(document.getElementById('browser-qr-canvas'), url, 150);
-        browserModal.classList.remove('hidden');
-      };
-      document.getElementById('btn-open-browser-top').addEventListener('click', openBrowserModal);
-      document.getElementById('btn-open-browser-settings').addEventListener('click', openBrowserModal);
-      document.getElementById('btn-close-browser-modal').addEventListener('click', () => browserModal.classList.add('hidden'));
-      document.getElementById('btn-open-external-browser').addEventListener('click', () => {
-        const url = document.getElementById('input-web-url').value;
-        if (window.DreArNimeNative?.openInBrowser) window.DreArNimeNative.openInBrowser(url);
-        else window.open(url, '_blank', 'noopener,noreferrer');
-      });
-      document.getElementById('btn-copy-web-url').addEventListener('click', () => {
-        const val = document.getElementById('input-web-url').value;
-        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(val).then(() => showToast('Link copiado!', 'success')).catch(() => showToast('Falha ao copiar.', 'error'));
-        else showToast('Link: ' + val, 'info');
-      });
-      document.getElementById('btn-download-web-html').addEventListener('click', () => downloadHTML('DreArNime-Web.html'));
-      document.getElementById('btn-exit-app-preview').addEventListener('click', () => {
-        previewAppMode = false; try { localStorage.setItem('drearnime_preview_app', '0'); } catch {}
-        browserModal.classList.add('hidden'); applyAppModeUI();
-      });
-
-      // Slot Modal
-      document.getElementById('btn-new-slot').addEventListener('click', () => openSlotModal(null));
       document.getElementById('btn-close-modal').addEventListener('click', () => document.getElementById('slot-modal').classList.add('hidden'));
       document.getElementById('btn-cancel-modal').addEventListener('click', () => document.getElementById('slot-modal').classList.add('hidden'));
-      document.getElementById('edit-icon-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { editIcon = r.result; document.getElementById('preview-icon').src = editIcon; }; r.readAsDataURL(f); });
-      document.getElementById('edit-bg-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { editBg = r.result; document.getElementById('preview-bg').src = editBg; }; r.readAsDataURL(f); });
-      document.getElementById('btn-remove-bg').addEventListener('click', () => { editBg = null; document.getElementById('preview-bg').src = FALLBACK_AVATAR_SVG; });
-      document.getElementById('edit-model-file').addEventListener('change', (e) => {
-        const files = Array.from(e.target.files || []), exts = ['vrm', 'glb', 'gltf', 'fbx', 'obj', 'dae', 'stl', 'ply'];
-        const mf = files.find((f) => exts.includes((f.name.split('.').pop() || '').toLowerCase()));
-        const tfs = files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name));
-        if (mf) { editBlob = mf; editModelName = mf.name; editFormat = (mf.name.split('.').pop() || 'GLB').toUpperCase(); document.getElementById('edit-model-badge').textContent = editFormat; document.getElementById('edit-model-filename').textContent = editModelName; }
-        if (tfs.length) { editTextures = editTextures.concat(tfs.map((f) => ({ name: f.name, type: f.type, blob: f }))); renderEditTexturesPreview(); }
-      });
-      document.getElementById('edit-textures-file').addEventListener('change', (e) => { editTextures = editTextures.concat(Array.from(e.target.files || []).map((f) => ({ name: f.name, type: f.type, blob: f }))); renderEditTexturesPreview(); });
-      document.getElementById('btn-edit-clear-textures').addEventListener('click', () => { editTextures = []; renderEditTexturesPreview(); });
-      document.getElementById('edit-qr-code').addEventListener('input', (e) => renderQRToCanvas(document.getElementById('edit-qr-canvas'), e.target.value, 96));
-      document.getElementById('btn-gen-qr-code').addEventListener('click', () => { const v = generateQRCodeText(); document.getElementById('edit-qr-code').value = v; renderQRToCanvas(document.getElementById('edit-qr-canvas'), v, 96); });
-      document.getElementById('btn-download-edit-qr').addEventListener('click', () => { const c = document.createElement('canvas'); renderQRToCanvas(c, document.getElementById('edit-qr-code').value, 220, '#221F4B', true); downloadCanvasPNG(c, 'QR-DreArNime.png'); });
-      document.getElementById('slot-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('edit-slot-id').value || ('slot-' + Date.now());
-        const old = slots.find((s) => s.id === id);
-        const slot = {
-          id, name: document.getElementById('edit-name').value.trim(), author: document.getElementById('edit-author').value.trim(),
-          code: document.getElementById('edit-qr-code').value.trim() || generateQRCodeText(),
-          iconDataUrl: editIcon || FALLBACK_AVATAR_SVG, bgDataUrl: editBg,
-          modelName: editModelName, type: editFormat, hasModel: !!editBlob,
-          favoritePose: old?.favoritePose || 'neutral', calibration: old?.calibration || { ...calib }, transform: old?.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 }
-        };
-        await idbPut('slots', slot);
-        if (editBlob) await idbPut('models', { id, blob: editBlob });
-        await idbPut('textures', { slotId: id, items: editTextures });
-        const gf = await idbGet('folders', id); if (gf) { gf.defaultName = slot.name; await idbPut('folders', gf); }
-        const idx = slots.findIndex((s) => s.id === id); if (idx >= 0) slots[idx] = slot; else slots.push(slot);
-        document.getElementById('slot-modal').classList.add('hidden'); renderSlotsGrid(); if (activeSlotId === id) await loadSlotIntoAR(slot);
-        showToast('Personagem salvo!', 'success');
-      });
-
-      // Galeria Eventos
+      document.getElementById('btn-new-slot').addEventListener('click', () => openSlotModal(null));
       document.getElementById('btn-gallery-back').addEventListener('click', () => { curFolderId = null; renderGallery(); });
       document.getElementById('btn-gallery-refresh').addEventListener('click', () => renderGallery());
       document.getElementById('btn-gallery-go-ar').addEventListener('click', () => switchTab('ar'));
-      document.getElementById('btn-settings-open-gallery').addEventListener('click', () => switchTab('gallery'));
-      document.getElementById('btn-settings-clear-gallery').addEventListener('click', () => {
-        askConfirm('Limpar Galeria?', 'Excluir todas as fotos e vídeos salvos?', async () => {
-          for (const m of await idbGetAll('media')) await idbDelete('media', m.id);
-          for (const f of await idbGetAll('folders')) await idbDelete('folders', f.slotId);
-          curFolderId = null; updateSettingsGallerySummary(); renderGallery(); showToast('Galeria limpa.', 'info');
-        });
-      });
-      document.getElementById('btn-gallery-rename-open').addEventListener('click', async () => {
-        if (!curFolderId) return; openRenameModal(getFolderInfo(curFolderId, await idbGetAll('folders')));
-      });
-      document.getElementById('btn-gallery-restore-open').addEventListener('click', () => { if (curFolderId) restoreFolderName(curFolderId); });
-      document.getElementById('btn-gallery-delete-folder').addEventListener('click', () => {
-        if (!curFolderId) return;
-        askConfirm('Excluir pasta?', 'Remover todas as mídias desta pasta?', async () => {
-          for (const m of (await idbGetAll('media')).filter((x) => x.slotId === curFolderId)) await idbDelete('media', m.id);
-          await idbDelete('folders', curFolderId); curFolderId = null; updateSettingsGallerySummary(); renderGallery();
-        });
-      });
-      document.querySelectorAll('.gfilter-btn').forEach((b) => b.addEventListener('click', () => {
-        curGFilter = b.dataset.gfilter; document.querySelectorAll('.gfilter-btn').forEach((fb) => fb.classList.toggle('active', fb === b)); renderGallery();
-      }));
-      document.getElementById('btn-rename-cancel').addEventListener('click', () => document.getElementById('gallery-rename-modal').classList.add('hidden'));
-      document.getElementById('btn-rename-cancel-x').addEventListener('click', () => document.getElementById('gallery-rename-modal').classList.add('hidden'));
-      document.getElementById('btn-rename-save').addEventListener('click', async () => {
-        if (!renameTargetId) return;
-        const val = document.getElementById('input-rename-folder').value.trim();
-        const f = (await idbGet('folders', renameTargetId)) || { slotId: renameTargetId, defaultName: slots.find((s) => s.id === renameTargetId)?.name || 'Personagem', customName: null };
-        f.customName = val && val !== f.defaultName ? val : null;
-        await idbPut('folders', f);
-        document.getElementById('gallery-rename-modal').classList.add('hidden');
-        showToast('Nome da pasta atualizado!', 'success');
-        renderGallery();
-      });
-      document.getElementById('btn-rename-restore-inline').addEventListener('click', async () => {
-        if (!renameTargetId) return;
-        await restoreFolderName(renameTargetId);
-        document.getElementById('gallery-rename-modal').classList.add('hidden');
-      });
-
-      document.getElementById('btn-lightbox-delete').addEventListener('click', async () => {
-        if (!lbItem) return; await idbDelete('media', lbItem.id); closeLightbox(); updateSettingsGallerySummary(); renderGallery(); showToast('Mídia excluída.', 'info');
-      });
-
-      // QR Modal & Scan
-      document.getElementById('btn-qr-view-close').addEventListener('click', () => document.getElementById('qr-view-modal').classList.add('hidden'));
-      document.getElementById('btn-qr-view-download').addEventListener('click', () => downloadCanvasPNG(document.getElementById('qr-view-canvas'), `QR-${qrViewSlot?.name || 'char'}.png`));
-      document.getElementById('qr-view-code-input').addEventListener('input', (e) => renderQRToCanvas(document.getElementById('qr-view-canvas'), e.target.value, 200, document.getElementById('qr-view-color').value, true));
-      document.getElementById('qr-view-color').addEventListener('input', (e) => renderQRToCanvas(document.getElementById('qr-view-canvas'), document.getElementById('qr-view-code-input').value, 200, e.target.value, true));
-      document.getElementById('btn-start-qr-cam').addEventListener('click', startQRCamera);
-      document.getElementById('input-qr-image').addEventListener('change', (e) => {
-        const f = e.target.files[0]; if (!f || typeof window.jsQR !== 'function') return;
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-          const code = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
-          const m = code && slots.find((s) => (s.code || '').toUpperCase() === code.data.trim().toUpperCase());
-          if (m) invokeQR(m); else showToast('Nenhum slot correspondente encontrado.', 'error');
-        };
-        img.src = URL.createObjectURL(f);
-      });
-      document.getElementById('btn-simulate-qr').addEventListener('click', () => {
-        const list = document.getElementById('sim-qr-list'); list.innerHTML = '';
-        slots.forEach((s) => {
-          const b = document.createElement('button'); b.className = 'w-full btn-soft rounded-xl p-2 flex items-center gap-3 text-left';
-          b.innerHTML = `<img src="${s.iconDataUrl || FALLBACK_AVATAR_SVG}" class="w-9 h-9 rounded-lg object-cover" alt=""/><div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(s.name)}</div><div class="text-[10px] font-mono opacity-70">${escapeHtml(s.code)}</div></div>`;
-          b.addEventListener('click', () => { document.getElementById('sim-qr-modal').classList.add('hidden'); invokeQR(s); });
-          list.appendChild(b);
-        });
-        document.getElementById('sim-qr-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-sim-qr-close').addEventListener('click', () => document.getElementById('sim-qr-modal').classList.add('hidden'));
-
-      // Confirmar Modal
       document.getElementById('btn-confirm-cancel').addEventListener('click', () => { confirmAction = null; document.getElementById('confirm-modal').classList.add('hidden'); });
-      document.getElementById('btn-confirm-ok').addEventListener('click', async () => {
-        document.getElementById('confirm-modal').classList.add('hidden');
-        if (confirmAction) { const fn = confirmAction; confirmAction = null; await fn(); }
-      });
-
-      // Backup & Reset Demo
-      document.getElementById('btn-export-backup').addEventListener('click', async () => {
-        const folders = await idbGetAll('folders');
-        const payload = { app: 'DreArNime', version: 6, slots, folders };
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `DreArNime-Backup-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a); a.click(); a.remove(); showToast('Backup exportado!', 'success');
-      });
-      document.getElementById('input-import-backup').addEventListener('change', async (e) => {
-        const f = e.target.files[0]; if (!f) return;
-        try {
-          const data = JSON.parse(await f.text());
-          for (const s of (data.slots || [])) await idbPut('slots', s);
-          for (const fl of (data.folders || [])) await idbPut('folders', fl);
-          slots = await migrateSlotsSafely(); renderSlotsGrid(); if (slots[0]) await loadSlotIntoAR(slots[0]);
-          showToast('Backup importado!', 'success');
-        } catch { showToast('JSON inválido.', 'error'); }
-      });
-      document.getElementById('btn-reset-demo').addEventListener('click', async () => {
-        const naomi = createNaomiSlot(); await idbPut('slots', naomi);
-        slots = await migrateSlotsSafely(); await loadSlotIntoAR(naomi); renderSlotsGrid(); showToast('Naomi-chan restaurada!', 'success');
-      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', async () => { document.getElementById('confirm-modal').classList.add('hidden'); if (confirmAction) { const fn = confirmAction; confirmAction = null; await fn(); } });
     }
 
-    // ==================== INICIALIZAÇÃO SEPARADA (ANTI-FREEZE) ====================
     async function boot() {
-      applyAppModeUI();
-      setupDynamicBranding();
-      renderPosesGrid();
-      bindUIEvents();
-      checkWebXRSupport();
+      applyAppModeUI(); setupDynamicBranding(); renderPosesGrid(); bindUIEvents(); checkWebXRSupport();
       setSplash(45, 'Abrindo banco local...');
-
       await openDBWithTimeout(2500);
       try { slots = await migrateSlotsSafely(); } catch { slots = [createNaomiSlot()]; }
-      updateSettingsGallerySummary();
-      setSplash(72, 'Preparando palco 3D...');
+      updateSettingsGallerySummary(); setSplash(72, 'Preparando palco 3D...');
 
       initThreeStage();
       if (webglReady && renderer && scene && camera) {
-        renderer.setAnimationLoop(() => {
+        renderer.setAnimationLoop((timestamp, frame) => {
           const dt = Math.min(clock.getDelta(), 0.05);
+
+          // Atualiza Hit-Test do WebXR enquanto a sessão estiver ativa e a personagem não tiver sido fixada
+          if (frame && xrSession && xrHitTestSource && xrLocalSpace) {
+            if (!xrPlaced) {
+              const hits = frame.getHitTestResults(xrHitTestSource);
+              if (hits.length > 0) {
+                const pose = hits[0].getPose(xrLocalSpace);
+                if (pose) {
+                  xrReticle.visible = true;
+                  xrReticle.matrix.fromArray(pose.transform.matrix);
+                }
+              } else {
+                xrReticle.visible = false;
+              }
+            } else {
+              xrReticle.visible = false;
+            }
+          }
+
           if (animPlaying) {
             if (poseSource === 'embedded' && mixer) mixer.update(dt);
             else if (activePoseId !== 'custom') applyPoseToRig(activePoseId, clock.elapsedTime, dt);
             else applyPoseToRig('neutral', clock.elapsedTime, dt);
             if (currentVRM) { try { currentVRM.update(dt); } catch {} }
           }
-          if (controls) controls.update();
+          if (controls && !xrSession) controls.update();
           const dx = camera.position.x - characterRoot.position.x, dz = camera.position.z - characterRoot.position.z;
           let deg = Math.round(THREE.MathUtils.radToDeg(Math.atan2(dx, dz) - characterRoot.rotation.y));
           deg = ((deg + 540) % 360) - 180;
@@ -3136,18 +2368,10 @@
         });
       }
 
-      try {
-        const first = slots.find((s) => s.id === 'DEMO-001') || slots[0];
-        await loadSlotIntoAR(first);
-      } catch (e) { console.warn('Erro ao carregar slot inicial:', e); }
-
+      try { await loadSlotIntoAR(slots.find((s) => s.id === 'DEMO-001') || slots[0]); } catch (e) { console.warn(e); }
       setSplash(100, 'Pronto!');
-      if (typeof window.__drearnimeDismissSplash === 'function') {
-        window.__drearnimeDismissSplash('Pronto!');
-      } else {
-        const sp = document.getElementById('splash-screen');
-        if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.classList.add('hidden'), 300); }
-      }
+      const sp = document.getElementById('splash-screen');
+      if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.classList.add('hidden'), 300); }
     }
 
     boot();

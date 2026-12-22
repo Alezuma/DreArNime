@@ -1832,7 +1832,7 @@
             if (ext === 'vrm') {
               let gltf = null;
               try {
-                const vrmMod = await import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.min.js');
+                const vrmMod = await import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.js');
                 if (vrmMod?.VRMLoaderPlugin) loader.register((p) => new vrmMod.VRMLoaderPlugin(p));
                 gltf = await loader.loadAsync(url);
                 if (gltf.userData?.vrm) {

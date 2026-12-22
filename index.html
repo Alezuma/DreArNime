@@ -111,9 +111,10 @@
                 📦 Modelo
                 <input id="quick-model-upload" type="file" multiple accept=".vrm,.glb,.gltf,.fbx,.obj,.dae,.stl,.ply,.png,.jpg,.jpeg,.webp,*/*" class="hidden">
               </label>
-              <button id="btn-bg-camera" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-bold">📷</button>
-              <button id="btn-bg-char" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-bold">🌸</button>
+              <button id="btn-bg-camera" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-bold" title="Ativar/Desativar Câmera">📷</button>
+              <button id="btn-bg-char" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-bold" title="Trocar Fundo">🌸</button>
               <button id="btn-snapshot" class="btn-accent rounded-xl px-3 py-1.5 text-[11px] font-bold">📸 Foto</button>
+              <button id="btn-record-video" class="btn-soft rounded-xl px-2.5 py-1.5 text-[11px] font-bold">🎥 Gravar</button>
             </div>
             <div id="rig-status-badge" class="glass rounded-xl px-2.5 py-1 text-[10px] font-bold">
               <span id="rig-status-text">Rig: Naomi-chan</span>
@@ -342,11 +343,122 @@
 
     function buildNaomi() {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.55, 8, 16), new THREE.MeshStandardMaterial({ color: 0x221f4b }));
-      body.position.y = 0.72;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf283b6 }));
-      head.position.y = 1.32;
-      g.add(body, head);
+      g.name = 'NaomiChanProcedural';
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe4d6, roughness: 0.75 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0xf283b6, roughness: 0.65 });
+      const hairDarkMat = new THREE.MeshStandardMaterial({ color: 0xd9639c, roughness: 0.7 });
+      const dressMat = new THREE.MeshStandardMaterial({ color: 0x221f4b, roughness: 0.6 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xa78bfa, roughness: 0.45 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2b1d42, roughness: 0.25 });
+      const eyeSparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xff8fab, transparent: true, opacity: 0.55 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x3b2d6b, roughness: 0.5 });
+
+      // Pernas e sapatos
+      [-0.085, 0.085].forEach((x) => {
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.24, 8, 12), skinMat);
+        leg.position.set(x, 0.24, 0);
+        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.05, 0.14, 12), trimMat);
+        sock.position.set(x, 0.13, 0);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.07, 0.15), shoeMat);
+        shoe.position.set(x, 0.04, 0.025);
+        g.add(leg, sock, shoe);
+      });
+
+      // Saia e tronco
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.28, 24), dressMat);
+      skirt.position.y = 0.48;
+      const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.018, 10, 28), trimMat);
+      skirtTrim.rotation.x = Math.PI / 2;
+      skirtTrim.position.y = 0.35;
+
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.22, 8, 16), dressMat);
+      torso.position.y = 0.71;
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 10, 24), trimMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 0.85;
+
+      const bowCenter = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), ribbonMat);
+      bowCenter.position.set(0, 0.81, 0.12);
+      const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 10), ribbonMat);
+      bowL.rotation.z = Math.PI / 2;
+      bowL.position.set(-0.05, 0.81, 0.115);
+      const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 10), ribbonMat);
+      bowR.rotation.z = -Math.PI / 2;
+      bowR.position.set(0.05, 0.81, 0.115);
+      g.add(skirt, skirtTrim, torso, collar, bowCenter, bowL, bowR);
+
+      // Braços em pose neutra (levemente abaixados ao lado do corpo)
+      [-1, 1].forEach((side) => {
+        const armPivot = new THREE.Group();
+        armPivot.position.set(side * 0.16, 0.82, 0);
+        armPivot.rotation.z = side * 0.22; // Pose neutra natural
+        const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.09, 8, 12), dressMat);
+        sleeve.position.y = -0.06;
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.21, 8, 12), skinMat);
+        arm.position.y = -0.20;
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), skinMat);
+        hand.position.y = -0.32;
+        armPivot.add(sleeve, arm, hand);
+        g.add(armPivot);
+      });
+
+      // Pescoço e cabeça
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 12), skinMat);
+      neck.position.y = 0.89;
+
+      const head = new THREE.Group();
+      head.position.y = 1.12;
+      const face = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 28), skinMat);
+      head.add(face);
+
+      // Olhos, brilhos e bochechas
+      [-0.082, 0.082].forEach((x) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 16), eyeMat);
+        eye.scale.set(0.9, 1.25, 0.45);
+        eye.position.set(x, -0.015, 0.198);
+        const spark = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), eyeSparkMat);
+        spark.position.set(x + (x < 0 ? 0.012 : -0.012), 0.006, 0.214);
+        const blush = new THREE.Mesh(new THREE.CircleGeometry(0.038, 16), blushMat);
+        blush.position.set(x * 1.4, -0.075, 0.184);
+        blush.lookAt(x * 2, -0.075, 0.4);
+        head.add(eye, spark, blush);
+      });
+
+      // Cabelo base + franja
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.236, 28, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hairCap.position.y = 0.015;
+      hairCap.rotation.x = -0.18;
+      head.add(hairCap);
+
+      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.232, 24, 24), hairDarkMat);
+      hairBack.scale.set(1.02, 1.12, 0.85);
+      hairBack.position.set(0, -0.04, -0.07);
+      head.add(hairBack);
+
+      [-0.10, 0, 0.10].forEach((x, idx) => {
+        const bang = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.15, 10), hairMat);
+        bang.position.set(x, 0.125 - (idx === 1 ? 0.015 : 0), 0.185);
+        bang.rotation.x = Math.PI + 0.25;
+        bang.rotation.z = -x * 1.2;
+        head.add(bang);
+      });
+
+      // Maria-chiquinhas + laços
+      [-1, 1].forEach((side) => {
+        const tie = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.018, 10, 20), ribbonMat);
+        tie.position.set(side * 0.22, 0.11, -0.02);
+        tie.rotation.y = Math.PI / 2;
+        const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.28, 10, 16), hairMat);
+        tail.position.set(side * 0.29, -0.05, -0.04);
+        tail.rotation.z = side * 0.28;
+        head.add(tie, tail);
+      });
+
+      g.add(neck, head);
       return g;
     }
 
@@ -359,6 +471,50 @@
       obj.updateMatrixWorld(true);
       const b2 = new THREE.Box3().setFromObject(obj);
       obj.position.y -= isFinite(b2.min.y) ? b2.min.y : 0;
+    }
+
+    function applyNeutralPose(root) {
+      if (!root) return;
+      const leftUpperPatterns = [
+        /j_bip_l_upperarm/i, /left[_\s]?upper[_\s]?arm/i, /upper[_\s]?arm[._\s]?l$/i,
+        /left[_\s]?arm$/i, /arm[._\s]?l$/i, /mixamorigleftarm/i, /clavicle.*l$/i
+      ];
+      const rightUpperPatterns = [
+        /j_bip_r_upperarm/i, /right[_\s]?upper[_\s]?arm/i, /upper[_\s]?arm[._\s]?r$/i,
+        /right[_\s]?arm$/i, /arm[._\s]?r$/i, /mixamorigrightarm/i, /clavicle.*r$/i
+      ];
+      const leftLowerPatterns = [
+        /j_bip_l_lowerarm/i, /left[_\s]?lower[_\s]?arm/i, /lower[_\s]?arm[._\s]?l$/i,
+        /left[_\s]?forearm/i, /mixamorigleftforearm/i
+      ];
+      const rightLowerPatterns = [
+        /j_bip_r_lowerarm/i, /right[_\s]?lower[_\s]?arm/i, /lower[_\s]?arm[._\s]?r$/i,
+        /right[_\s]?forearm/i, /mixamorigrightforearm/i
+      ];
+
+      let adjusted = false;
+      const matchAny = (name, list) => list.some((re) => re.test(name));
+
+      root.traverse((node) => {
+        if (!node.isBone && !node.name) return;
+        const n = node.name || '';
+        // Pula ombros/clavículas se não for o braço superior principal
+        if (/shoulder|clavicle/i.test(n) && !/upperarm|leftarm|rightarm/i.test(n)) return;
+
+        if (matchAny(n, leftUpperPatterns)) {
+          node.rotation.z = -1.22; // Abaixa o braço esquerdo da T-pose para pose neutra
+          adjusted = true;
+        } else if (matchAny(n, rightUpperPatterns)) {
+          node.rotation.z = 1.22;  // Abaixa o braço direito da T-pose para pose neutra
+          adjusted = true;
+        } else if (matchAny(n, leftLowerPatterns)) {
+          node.rotation.z = -0.12;
+        } else if (matchAny(n, rightLowerPatterns)) {
+          node.rotation.z = 0.12;
+        }
+      });
+
+      if (adjusted) root.updateMatrixWorld(true);
     }
 
     async function loadSlotIntoAR(slot) {
@@ -437,6 +593,7 @@
           });
         });
 
+        applyNeutralPose(obj);
         fitModel(obj);
         characterWrapper.add(obj);
         currentModelObj = obj;
@@ -563,11 +720,110 @@
       });
     }
 
+    // === CÂMERA E GRAVAÇÃO DE VÍDEO ===
+    let camStream = null, bgMode = 'default', mediaRecorder = null, recordedChunks = [], isRecording = false;
+    const btnCam = document.getElementById('btn-bg-camera');
+    const btnBg = document.getElementById('btn-bg-char');
+    const btnRec = document.getElementById('btn-record-video');
+    const camVideo = document.getElementById('camera-video');
+    const bgImg = document.getElementById('bg-image-layer');
+
+    btnCam.onclick = async () => {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        camVideo.srcObject = null;
+        camVideo.classList.add('hidden');
+        showToast('Câmera desativada.', 'info');
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        camVideo.srcObject = camStream;
+        camVideo.classList.remove('hidden');
+        bgImg.classList.add('hidden');
+        showToast('Câmera ativada!', 'success');
+      } catch (err) {
+        showToast('Não foi possível acessar a câmera.', 'error');
+      }
+    };
+
+    btnBg.onclick = () => {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null; camVideo.srcObject = null; camVideo.classList.add('hidden');
+      }
+      const bgs = [
+        'linear-gradient(155deg, #fff0f7 0%, #f0edff 55%, #e6f3ff 100%)',
+        'linear-gradient(155deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%)',
+        'linear-gradient(155deg, #d1fae5 0%, #bae6fd 55%, #e0e7ff 100%)'
+      ];
+      const curIdx = parseInt(btnBg.dataset.idx || '0', 10);
+      const nextIdx = (curIdx + 1) % bgs.length;
+      btnBg.dataset.idx = String(nextIdx);
+      document.getElementById('anime-default-bg').style.background = bgs[nextIdx];
+      showToast('Fundo alterado!', 'info');
+    };
+
+    btnRec.onclick = () => {
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btnRec.textContent = '🎥 Gravar';
+        btnRec.classList.remove('bg-rose-600', 'text-white');
+        return;
+      }
+      try {
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          await idbPut('media', {
+            id: 'med-' + Date.now(), slotId: activeSlotId, type: 'video',
+            blob, fileName: `DreArNime-${Date.now()}.webm`, createdAt: Date.now(), deletedAt: null
+          });
+          showToast('Vídeo salvo na Galeria!', 'success');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btnRec.textContent = '⏹️ Parar';
+        btnRec.classList.add('bg-rose-600', 'text-white');
+        showToast('Gravando vídeo...', 'info');
+      } catch (err) {
+        showToast('Gravação não suportada neste navegador.', 'error');
+      }
+    };
+
+    // === GALERIA (FOTOS + VÍDEOS + EXCLUSÃO CORRIGIDA) ===
+    const isVideoItem = (m) => m.type === 'video' || (m.blob && /^video\//i.test(m.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(m.fileName || '');
     let selectMode = false, selectedIds = new Set(), showTrash = false, curFolderId = null, lbItem = null, lbUrl = null;
+    let folderSelectMode = false, folderSelectedIds = new Set();
+
     function updateBulkUI() {
-      const bar = document.getElementById('gallery-bulk-bar');
-      bar.classList.toggle('hidden', !selectMode);
+      document.getElementById('gallery-bulk-bar').classList.toggle('hidden', !selectMode);
       document.getElementById('gallery-bulk-count').textContent = `${selectedIds.size} selecionados`;
+    }
+    function updateFolderBulkUI() {
+      document.getElementById('folder-bulk-bar').classList.toggle('hidden', !folderSelectMode);
+      document.getElementById('folder-bulk-count').textContent = `${folderSelectedIds.size} selecionados`;
+    }
+
+    function openLightbox(item, url) {
+      lbItem = item; lbUrl = url;
+      const imgEl = document.getElementById('lightbox-img');
+      const vidEl = document.getElementById('lightbox-video');
+      document.getElementById('lightbox-filename').textContent = item.fileName || 'arquivo';
+      if (isVideoItem(item)) {
+        imgEl.classList.add('hidden');
+        vidEl.src = url; vidEl.classList.remove('hidden'); vidEl.play().catch(() => {});
+      } else {
+        vidEl.pause(); vidEl.classList.add('hidden'); vidEl.src = '';
+        imgEl.src = url; imgEl.classList.remove('hidden');
+      }
+      document.getElementById('gallery-lightbox').classList.remove('hidden');
     }
 
     async function renderGallery() {
@@ -583,16 +839,22 @@
 
       grouped.forEach((items, slotId) => {
         const s = slots.find((x) => x.id === slotId);
-        const u = URL.createObjectURL(items[0].blob);
+        const first = items[0];
+        const u = URL.createObjectURL(first.blob);
+        const isVid = isVideoItem(first);
         const card = document.createElement('div');
         card.className = 'card-solid rounded-3xl overflow-hidden relative';
         card.innerHTML = `
           ${selectMode ? `<input type="checkbox" data-sid="${slotId}" class="absolute top-2 left-2 z-10 w-5 h-5 accent-pink-500">` : ''}
-          <img src="${u}" class="w-full h-36 object-cover cursor-pointer">
+          ${isVid
+            ? `<video src="${u}" muted playsinline class="w-full h-36 object-cover cursor-pointer bg-slate-900"></video><span class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎥</span>`
+            : `<img src="${u}" class="w-full h-36 object-cover cursor-pointer">`
+          }
           <div class="p-2.5 text-xs font-bold truncate">${s?.name || slotId} (${items.length})</div>`;
         const chk = card.querySelector('input[type="checkbox"]');
         if (chk) chk.onchange = () => { if (chk.checked) selectedIds.add(slotId); else selectedIds.delete(slotId); updateBulkUI(); };
-        card.querySelector('img').onclick = () => { if (selectMode) return; curFolderId = slotId; renderFolder(activeMedia); };
+        const mediaEl = card.querySelector('img, video');
+        if (mediaEl) mediaEl.onclick = () => { if (selectMode) return; curFolderId = slotId; folderSelectMode = false; folderSelectedIds.clear(); updateFolderBulkUI(); renderFolder(activeMedia); };
         fGrid.appendChild(card);
       });
 
@@ -601,10 +863,14 @@
       const tGrid = document.getElementById('gallery-trash-grid'); tGrid.innerHTML = '';
       trashedMedia.forEach((item) => {
         const u = URL.createObjectURL(item.blob);
+        const isVid = isVideoItem(item);
         const card = document.createElement('div');
         card.className = 'card-solid rounded-2xl overflow-hidden p-2 flex flex-col gap-2';
         card.innerHTML = `
-          <img src="${u}" class="w-full h-28 object-cover rounded-xl">
+          ${isVid
+            ? `<video src="${u}" muted playsinline class="w-full h-28 object-cover rounded-xl bg-slate-900"></video>`
+            : `<img src="${u}" class="w-full h-28 object-cover rounded-xl">`
+          }
           <div class="flex gap-1">
             <button data-rest class="btn-soft rounded-lg px-2 py-1 text-[10px] font-bold flex-1">Restaurar</button>
             <button data-del class="rounded-lg px-2 py-1 text-[10px] font-bold bg-rose-600 text-white">Excluir</button>
@@ -613,6 +879,8 @@
         card.querySelector('[data-del]').onclick = () => askConfirm('Excluir definitivo?', 'Não será possível recuperar.', async () => { await idbDelete('media', item.id); renderGallery(); });
         tGrid.appendChild(card);
       });
+
+      if (curFolderId) renderFolder(activeMedia);
     }
 
     function renderFolder(activeMedia) {
@@ -623,16 +891,28 @@
       const grid = document.getElementById('gallery-media-grid'); grid.innerHTML = '';
       activeMedia.filter((m) => m.slotId === curFolderId).forEach((item) => {
         const u = URL.createObjectURL(item.blob);
-        const img = document.createElement('img');
-        img.src = u; img.className = 'gallery-thumb w-full rounded-2xl cursor-pointer border';
-        img.onclick = () => {
-          lbItem = item; lbUrl = u;
-          document.getElementById('lightbox-filename').textContent = item.fileName;
-          document.getElementById('lightbox-img').src = u;
-          document.getElementById('lightbox-img').classList.remove('hidden');
-          document.getElementById('gallery-lightbox').classList.remove('hidden');
+        const isVid = isVideoItem(item);
+        const wrap = document.createElement('div');
+        wrap.className = 'relative rounded-2xl overflow-hidden border bg-white/40';
+        wrap.innerHTML = `
+          ${folderSelectMode ? `<input type="checkbox" ${folderSelectedIds.has(item.id) ? 'checked' : ''} class="absolute top-2 left-2 z-10 w-5 h-5 accent-pink-500">` : ''}
+          ${isVid
+            ? `<video src="${u}" muted playsinline class="gallery-thumb w-full object-cover cursor-pointer bg-slate-900"></video><span class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎥</span>`
+            : `<img src="${u}" class="gallery-thumb w-full cursor-pointer">`
+          }`;
+        const chk = wrap.querySelector('input[type="checkbox"]');
+        if (chk) chk.onchange = () => { if (chk.checked) folderSelectedIds.add(item.id); else folderSelectedIds.delete(item.id); updateFolderBulkUI(); };
+        const el = wrap.querySelector('img, video');
+        if (el) el.onclick = () => {
+          if (folderSelectMode) {
+            if (folderSelectedIds.has(item.id)) folderSelectedIds.delete(item.id); else folderSelectedIds.add(item.id);
+            updateFolderBulkUI();
+            if (chk) chk.checked = folderSelectedIds.has(item.id);
+            return;
+          }
+          openLightbox(item, u);
         };
-        grid.appendChild(img);
+        grid.appendChild(wrap);
       });
     }
 
@@ -644,20 +924,52 @@
       selectMode = false; selectedIds.clear(); updateBulkUI(); renderGallery();
       showToast('Itens movidos para a Lixeira.', 'success');
     };
+    document.getElementById('btn-folder-select-mode').onclick = () => { folderSelectMode = !folderSelectMode; folderSelectedIds.clear(); updateFolderBulkUI(); renderGallery(); };
+    document.getElementById('btn-folder-bulk-cancel').onclick = () => { folderSelectMode = false; folderSelectedIds.clear(); updateFolderBulkUI(); renderGallery(); };
+    document.getElementById('btn-folder-bulk-trash').onclick = async () => {
+      if (!folderSelectedIds.size) return;
+      const all = await idbGetAll('media');
+      for (const m of all) if (folderSelectedIds.has(m.id)) { m.deletedAt = Date.now(); await idbPut('media', m); }
+      folderSelectMode = false; folderSelectedIds.clear(); updateFolderBulkUI(); renderGallery();
+      showToast('Selecionados movidos para a Lixeira!', 'success');
+    };
+    document.getElementById('btn-gallery-delete-folder').onclick = () => {
+      if (!curFolderId) return;
+      askConfirm('Mover pasta para a lixeira?', 'Todos os arquivos desta pasta irão para a lixeira.', async () => {
+        const all = await idbGetAll('media');
+        for (const m of all) if (m.slotId === curFolderId && !m.deletedAt) { m.deletedAt = Date.now(); await idbPut('media', m); }
+        curFolderId = null;
+        document.getElementById('gallery-folder-view').classList.add('hidden');
+        document.getElementById('gallery-folders-view').classList.remove('hidden');
+        renderGallery();
+        showToast('Pasta movida para a lixeira!', 'success');
+      });
+    };
     document.getElementById('btn-gallery-trash-toggle').onclick = () => { showTrash = !showTrash; renderGallery(); };
     document.getElementById('btn-empty-trash').onclick = () => askConfirm('Esvaziar lixeira?', 'Apagar permanentemente todos os itens da lixeira?', async () => {
       const all = await idbGetAll('media');
       for (const m of all.filter((x) => !!x.deletedAt)) await idbDelete('media', m.id);
       renderGallery(); showToast('Lixeira esvaziada!', 'success');
     });
-    document.getElementById('btn-gallery-back').onclick = () => { curFolderId = null; document.getElementById('gallery-folder-view').classList.add('hidden'); document.getElementById('gallery-folders-view').classList.remove('hidden'); renderGallery(); };
-    document.getElementById('btn-lightbox-close').onclick = () => document.getElementById('gallery-lightbox').classList.add('hidden');
+    document.getElementById('btn-gallery-back').onclick = () => {
+      curFolderId = null; folderSelectMode = false; folderSelectedIds.clear(); updateFolderBulkUI();
+      document.getElementById('gallery-folder-view').classList.add('hidden');
+      document.getElementById('gallery-folders-view').classList.remove('hidden');
+      renderGallery();
+    };
+    document.getElementById('btn-lightbox-close').onclick = () => {
+      const vidEl = document.getElementById('lightbox-video');
+      vidEl.pause(); vidEl.src = '';
+      document.getElementById('gallery-lightbox').classList.add('hidden');
+    };
     document.getElementById('btn-lightbox-delete').onclick = () => {
       if (!lbItem) return;
       const target = lbItem;
       askConfirm('Mover para a lixeira?', `Enviar "${target.fileName}" para a lixeira?`, async () => {
         target.deletedAt = Date.now();
         await idbPut('media', target);
+        const vidEl = document.getElementById('lightbox-video');
+        vidEl.pause(); vidEl.src = '';
         document.getElementById('gallery-lightbox').classList.add('hidden');
         renderGallery();
         showToast('Movido para a lixeira!', 'success');

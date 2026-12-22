@@ -273,7 +273,7 @@
               <div class="flex items-center gap-1 flex-wrap pointer-events-auto">
                 <label class="btn-soft rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Carregar modelo 3D e texturas PNG">
                   <span>📦</span><span class="hidden sm:inline">Modelo</span>
-                  <input id="quick-model-upload" type="file" multiple accept=".vrm,.glb,.gltf,.fbx,.obj,.dae,.stl,.ply,.png,.jpg,.jpeg,.webp" class="hidden">
+                  <input id="quick-model-upload" type="file" multiple accept="*/*" class="hidden">
                 </label>
                 <button id="btn-open-textures" class="btn-accent rounded-xl px-2 py-1.5 text-[11px] font-bold flex items-center gap-1" title="Texturas PNG/JPG">
                   <span>🎨</span><span class="hidden sm:inline">Texturas</span>
@@ -817,7 +817,7 @@
             <span id="edit-model-badge" class="px-2 py-0.5 rounded-full text-[10px] text-white" style="background: var(--accent);">CHIBI</span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <label class="btn-primary rounded-xl px-3 py-1.5 cursor-pointer text-[11px]">📦 Selecionar 3D (+PNG)<input id="edit-model-file" type="file" multiple accept=".vrm,.glb,.gltf,.fbx,.obj,.dae,.stl,.ply,.png,.jpg,.jpeg,.webp" class="hidden"></label>
+            <label class="btn-primary rounded-xl px-3 py-1.5 cursor-pointer text-[11px]">📦 Selecionar 3D (+PNG)<input id="edit-model-file" type="file" multiple accept="*/*" class="hidden"></label>
             <span id="edit-model-filename" class="text-[11px] truncate" style="color: var(--text-muted);">Naomi-chan (Procedural)</span>
           </div>
         </div>
@@ -875,7 +875,7 @@
     </div>
   </div>
 
-  <div id="confirm-modal" class="hidden fixed inset-0 z-[105] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
     <div class="card-solid rounded-3xl p-5 w-full max-w-xs text-center">
       <h3 id="confirm-title" class="text-base font-bold mb-1">Confirmar</h3>
       <p id="confirm-text" class="text-xs mb-4" style="color: var(--text-muted);"></p>
@@ -1810,7 +1810,7 @@
             if (en && (en === base || en.includes(base) || base.includes(en))) return entry.url;
           } return reqUrl;
         });
-        const ext = (slot.type || (slot.modelName || '').split('.').pop() || 'GLB').toLowerCase();
+        const ext = ((slot.modelName || '').split('.').pop() || slot.type || 'glb').toLowerCase();
         try {
           let loaded = null, clips = [];
           if (ext === 'glb' || ext === 'gltf' || ext === 'vrm') {
@@ -2101,7 +2101,10 @@
         const latest = items[0]; let thumb = '';
         if (latest?.blob) {
           const u = URL.createObjectURL(latest.blob); galleryUrls.push(u);
-          thumb = latest.type === 'image' ? `<img src="${u}" class="w-full h-full object-cover" alt="" />` : `<video src="${u}" class="w-full h-full object-cover" muted playsinline></video>`;
+          const isVid = latest.type === 'video' || (latest.blob && /^video\//i.test(latest.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(latest.fileName || '');
+          thumb = isVid
+            ? `<video src="${u}" class="w-full h-full object-cover bg-slate-900" muted playsinline></video><span class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎥</span>`
+            : `<img src="${u}" class="w-full h-full object-cover" alt="" />`;
         } else { thumb = `<img src="${slots.find((x) => x.id === sid)?.iconDataUrl || FALLBACK_AVATAR_SVG}" class="w-full h-full object-cover opacity-80" alt="" />`; }
         const card = document.createElement('div'); card.className = 'card-solid rounded-3xl overflow-hidden flex flex-col';
         card.innerHTML = `<button type="button" data-open class="relative w-full aspect-[4/3] bg-slate-900/10 overflow-hidden">${thumb}</button><div class="p-2.5 flex flex-col gap-1.5 flex-1"><button type="button" data-open class="text-left min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(info.displayName)}</div></button><div class="flex items-center gap-1 mt-auto pt-1"><button type="button" data-rename class="btn-soft rounded-lg px-2 py-1 text-[10px] font-bold flex-1">✏️ Renomear</button></div></div>`;
@@ -2115,6 +2118,7 @@
       document.getElementById('gallery-folder-view').classList.remove('hidden');
       const info = getFolderInfo(slotId, folders);
       document.getElementById('gallery-folder-title').textContent = info.displayName;
+      document.querySelectorAll('.gfilter-btn').forEach((b) => b.classList.toggle('active', (b.dataset.gfilter || 'all') === curGFilter));
       const items = media.filter((m) => m.slotId === slotId && (curGFilter === 'all' || m.type === curGFilter)).sort((a, b) => b.createdAt - a.createdAt);
       document.getElementById('gallery-folder-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
       const grid = document.getElementById('gallery-media-grid'); grid.innerHTML = '';
@@ -2123,7 +2127,10 @@
         const u = URL.createObjectURL(item.blob); galleryUrls.push(u);
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'relative rounded-2xl overflow-hidden border bg-black/10 gallery-thumb w-full';
-        btn.innerHTML = item.type === 'image' ? `<img src="${u}" class="w-full h-full object-cover" alt="" />` : `<video src="${u}#t=0.1" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>`;
+        const isVid = item.type === 'video' || (item.blob && /^video\//i.test(item.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(item.fileName || '');
+        btn.innerHTML = isVid
+          ? `<video src="${u}#t=0.1" class="w-full h-full object-cover bg-slate-900" preload="metadata" muted playsinline></video><span class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎥</span>`
+          : `<img src="${u}" class="w-full h-full object-cover" alt="" />`;
         btn.addEventListener('click', () => openLightbox(item)); grid.appendChild(btn);
       });
     }
@@ -2141,7 +2148,8 @@
       document.getElementById('lightbox-meta').textContent = new Date(item.createdAt).toLocaleString('pt-BR');
       const modalEl = document.getElementById('gallery-lightbox'), img = document.getElementById('lightbox-img'), vid = document.getElementById('lightbox-video');
       modalEl.style.display = '';
-      if (item.type === 'image') { img.src = lbUrl; img.classList.remove('hidden'); vid.classList.add('hidden'); }
+      const isVid = item.type === 'video' || (item.blob && /^video\//i.test(item.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(item.fileName || '');
+      if (!isVid) { img.src = lbUrl; img.classList.remove('hidden'); vid.classList.add('hidden'); }
       else { vid.src = lbUrl; vid.classList.remove('hidden'); img.classList.add('hidden'); }
       modalEl.classList.remove('hidden');
     }
@@ -2244,6 +2252,58 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('gallery-lightbox').classList.contains('hidden')) closeLightbox(); });
       document.getElementById('btn-lightbox-download').addEventListener('click', async () => { if (lbItem) await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media'); });
       document.getElementById('btn-lightbox-share').addEventListener('click', async () => { if (lbItem) await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media'); });
+
+      document.getElementById('btn-lightbox-delete').addEventListener('click', () => {
+        if (!lbItem) return;
+        const target = lbItem;
+        askConfirm('Excluir mídia?', `Apagar "${target.fileName || 'arquivo'}"?`, async () => {
+          await idbDelete('media', target.id);
+          closeLightbox();
+          await renderGallery();
+          updateSettingsGallerySummary();
+          showToast('Mídia excluída!', 'success');
+        });
+      });
+
+      document.getElementById('btn-gallery-delete-folder').addEventListener('click', () => {
+        if (!curFolderId) return;
+        const targetFolderId = curFolderId;
+        askConfirm('Excluir pasta?', 'Apagar esta pasta e todas as mídias dentro dela?', async () => {
+          const allMedia = await idbGetAll('media');
+          for (const m of allMedia) if (m.slotId === targetFolderId) await idbDelete('media', m.id);
+          await idbDelete('folders', targetFolderId);
+          curFolderId = null;
+          await renderGallery();
+          updateSettingsGallerySummary();
+          showToast('Pasta excluída!', 'success');
+        });
+      });
+
+      document.getElementById('btn-gallery-rename-open').addEventListener('click', async () => {
+        if (!curFolderId) return;
+        const folders = await idbGetAll('folders');
+        openRenameModal(getFolderInfo(curFolderId, folders));
+      });
+      document.getElementById('btn-rename-cancel').addEventListener('click', () => document.getElementById('gallery-rename-modal').classList.add('hidden'));
+      document.getElementById('btn-rename-cancel-x').addEventListener('click', () => document.getElementById('gallery-rename-modal').classList.add('hidden'));
+      document.getElementById('btn-rename-save').addEventListener('click', async () => {
+        if (!renameTargetId) return;
+        const val = document.getElementById('input-rename-folder').value.trim();
+        const existing = (await idbGet('folders', renameTargetId)) || { slotId: renameTargetId, defaultName: 'Personagem', customName: null };
+        existing.customName = val || null;
+        await idbPut('folders', existing);
+        document.getElementById('gallery-rename-modal').classList.add('hidden');
+        await renderGallery();
+        showToast('Nome da pasta atualizado!', 'success');
+      });
+      document.getElementById('btn-rename-restore-inline').addEventListener('click', async () => {
+        if (!renameTargetId) return;
+        const existing = await idbGet('folders', renameTargetId);
+        if (existing) { existing.customName = null; await idbPut('folders', existing); }
+        document.getElementById('gallery-rename-modal').classList.add('hidden');
+        await renderGallery();
+        showToast('Nome restaurado!', 'info');
+      });
 
       // Botões WebXR Hit-Test
       document.getElementById('btn-webxr-start').addEventListener('click', startWebXRSession);
@@ -2374,6 +2434,103 @@
       document.getElementById('btn-gallery-back').addEventListener('click', () => { curFolderId = null; renderGallery(); });
       document.getElementById('btn-gallery-refresh').addEventListener('click', () => renderGallery());
       document.getElementById('btn-gallery-go-ar').addEventListener('click', () => switchTab('ar'));
+
+      // Filtros da pasta da Galeria (Todas / Fotos / Vídeos)
+      document.querySelectorAll('.gfilter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curGFilter = btn.dataset.gfilter || 'all';
+          document.querySelectorAll('.gfilter-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.gfilter === curGFilter);
+          });
+          renderGallery();
+        });
+      });
+
+      // Excluir pasta inteira da Galeria
+      document.getElementById('btn-gallery-delete-folder')?.addEventListener('click', async () => {
+        if (!curFolderId) return;
+        const targetId = curFolderId;
+        askConfirm('Excluir pasta?', 'Isso vai remover todas as fotos e vídeos desta personagem da galeria local.', async () => {
+          const allMedia = await idbGetAll('media');
+          for (const m of allMedia.filter((x) => x.slotId === targetId)) {
+            await idbDelete('media', m.id);
+          }
+          await idbDelete('folders', targetId);
+          curFolderId = null;
+          updateSettingsGallerySummary();
+          renderGallery();
+          showToast('Pasta excluída da galeria!', 'success');
+        });
+      });
+
+      // Renomear pasta da Galeria
+      document.getElementById('btn-gallery-rename-open')?.addEventListener('click', async () => {
+        if (!curFolderId) return;
+        const folders = await idbGetAll('folders');
+        openRenameModal(getFolderInfo(curFolderId, folders));
+      });
+      document.getElementById('btn-gallery-restore-open')?.addEventListener('click', async () => {
+        if (!curFolderId) return;
+        const folders = await idbGetAll('folders');
+        const f = folders.find((x) => x.slotId === curFolderId);
+        if (f) { f.customName = null; await idbPut('folders', f); }
+        renderGallery();
+        showToast('Nome original restaurado!', 'success');
+      });
+      document.getElementById('btn-rename-cancel')?.addEventListener('click', () => {
+        document.getElementById('gallery-rename-modal')?.classList.add('hidden');
+        renameTargetId = null;
+      });
+      document.getElementById('btn-rename-save')?.addEventListener('click', async () => {
+        if (!renameTargetId) return;
+        const input = document.getElementById('rename-folder-input');
+        const newName = (input?.value || '').trim();
+        const folders = await idbGetAll('folders');
+        const existing = folders.find((x) => x.slotId === renameTargetId) || { slotId: renameTargetId, defaultName: getFolderInfo(renameTargetId, folders).defaultName };
+        existing.customName = newName || null;
+        await idbPut('folders', existing);
+        document.getElementById('gallery-rename-modal')?.classList.add('hidden');
+        renameTargetId = null;
+        renderGallery();
+        showToast('Pasta renomeada!', 'success');
+      });
+
+      // Lightbox (Fechar, Excluir, Baixar)
+      document.getElementById('btn-lightbox-close')?.addEventListener('click', () => closeLightbox());
+      document.getElementById('btn-lightbox-delete')?.addEventListener('click', () => {
+        if (!lbItem) return;
+        const itemToDelete = lbItem;
+        askConfirm('Excluir arquivo?', `Remover "${itemToDelete.fileName || 'esta mídia'}" da galeria?`, async () => {
+          await idbDelete('media', itemToDelete.id);
+          closeLightbox();
+          updateSettingsGallerySummary();
+          renderGallery();
+          showToast('Arquivo excluído!', 'success');
+        });
+      });
+      document.getElementById('btn-lightbox-download')?.addEventListener('click', () => {
+        if (!lbItem || !lbUrl) return;
+        const a = document.createElement('a');
+        a.href = lbUrl;
+        a.download = lbItem.fileName || (lbItem.type === 'video' ? 'drearnime-video.webm' : 'drearnime-foto.png');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      // Configurações: Abrir / Limpar Galeria
+      document.getElementById('btn-settings-open-gallery')?.addEventListener('click', () => switchTab('gallery'));
+      document.getElementById('btn-settings-clear-gallery')?.addEventListener('click', () => {
+        askConfirm('Limpar toda a galeria?', 'Todas as fotos, vídeos e pastas locais serão apagados.', async () => {
+          const [allMedia, allFolders] = await Promise.all([idbGetAll('media'), idbGetAll('folders')]);
+          for (const m of allMedia) await idbDelete('media', m.id);
+          for (const f of allFolders) await idbDelete('folders', f.slotId);
+          curFolderId = null;
+          updateSettingsGallerySummary();
+          renderGallery();
+          showToast('Galeria limpa!', 'success');
+        });
+      });
       document.getElementById('btn-confirm-cancel').addEventListener('click', () => { confirmAction = null; document.getElementById('confirm-modal').classList.add('hidden'); });
       document.getElementById('btn-confirm-ok').addEventListener('click', async () => { document.getElementById('confirm-modal').classList.add('hidden'); if (confirmAction) { const fn = confirmAction; confirmAction = null; await fn(); } });
     }

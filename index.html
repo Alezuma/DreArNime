@@ -1830,13 +1830,26 @@
           if (ext === 'glb' || ext === 'gltf' || ext === 'vrm') {
             const loader = new GLTFLoader(manager);
             if (ext === 'vrm') {
+              let gltf = null;
               try {
                 const vrmMod = await import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.min.js');
                 if (vrmMod?.VRMLoaderPlugin) loader.register((p) => new vrmMod.VRMLoaderPlugin(p));
-                const gltf = await loader.loadAsync(url);
-                if (gltf.userData.vrm) { currentVRM = gltf.userData.vrm; try { vrmMod.VRMUtils?.rotateVRM0?.(currentVRM); } catch {} loaded = currentVRM.scene; }
-                else { loaded = gltf.scene; clips = gltf.animations || []; }
-              } catch { const gltf = await new GLTFLoader(manager).loadAsync(url); loaded = gltf.scene; clips = gltf.animations || []; }
+                gltf = await loader.loadAsync(url);
+                if (gltf.userData?.vrm) {
+                  currentVRM = gltf.userData.vrm;
+                  try { vrmMod.VRMUtils?.rotateVRM0?.(currentVRM); } catch {}
+                  loaded = currentVRM.scene;
+                } else {
+                  loaded = gltf.scene;
+                  clips = gltf.animations || [];
+                }
+              } catch (vrmErr) {
+                console.warn('three-vrm falhou, usando GLTFLoader puro:', vrmErr);
+                const fallbackLoader = new GLTFLoader(manager);
+                gltf = await fallbackLoader.loadAsync(url);
+                loaded = gltf.scene;
+                clips = gltf.animations || [];
+              }
             } else { const gltf = await loader.loadAsync(url); loaded = gltf.scene; clips = gltf.animations || []; }
           } else if (ext === 'fbx') { loaded = await new FBXLoader(manager).loadAsync(url); clips = loaded.animations || []; }
           else if (ext === 'obj') { loaded = await new OBJLoader(manager).loadAsync(url); }
@@ -2512,6 +2525,306 @@
           showToast('Galeria limpa!', 'success');
         });
       });
+      // ===== Modal de Slot (Criar / Editar / Salvar) =====
+      const editIconInput = document.getElementById('edit-icon-file');
+      if (editIconInput) editIconInput.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { editIcon = r.result; document.getElementById('preview-icon').src = editIcon; };
+        r.readAsDataURL(f);
+      });
+      const editBgInput = document.getElementById('edit-bg-file');
+      if (editBgInput) editBgInput.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { editBg = r.result; document.getElementById('preview-bg').src = editBg; };
+        r.readAsDataURL(f);
+      });
+      const btnRemoveBg = document.getElementById('btn-remove-bg');
+      if (btnRemoveBg) btnRemoveBg.addEventListener('click', () => {
+        editBg = null;
+        document.getElementById('preview-bg').src = FALLBACK_AVATAR_SVG;
+      });
+      const editModelInput = document.getElementById('edit-model-file');
+      if (editModelInput) editModelInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []); if (!files.length) return;
+        const mf = files.find((f) => SUPPORTED_MODEL_EXTS.includes((f.name.split('.').pop() || '').toLowerCase()));
+        const tfs = files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name));
+        if (mf) {
+          editBlob = mf; editModelName = mf.name;
+          editFormat = (mf.name.split('.').pop() || 'GLB').toUpperCase();
+          document.getElementById('edit-model-badge').textContent = editFormat;
+          document.getElementById('edit-model-filename').textContent = editModelName;
+        }
+        if (tfs.length) {
+          editTextures.push(...tfs.map((f) => ({ name: f.name, type: f.type, blob: f })));
+          renderEditTexturesPreview();
+        }
+        e.target.value = '';
+      });
+      const editTexInput = document.getElementById('edit-textures-file');
+      if (editTexInput) editTexInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []); if (!files.length) return;
+        editTextures.push(...files.map((f) => ({ name: f.name, type: f.type, blob: f })));
+        renderEditTexturesPreview();
+        e.target.value = '';
+      });
+      const btnClearEditTex = document.getElementById('btn-edit-clear-textures');
+      if (btnClearEditTex) btnClearEditTex.addEventListener('click', () => { editTextures = []; renderEditTexturesPreview(); });
+      const btnGenQr = document.getElementById('btn-gen-qr-code');
+      if (btnGenQr) btnGenQr.addEventListener('click', () => {
+        const qr = generateQRCodeText();
+        document.getElementById('edit-qr-code').value = qr;
+        renderQRToCanvas(document.getElementById('edit-qr-canvas'), qr, 96);
+      });
+      const btnDlEditQr = document.getElementById('btn-download-edit-qr');
+      if (btnDlEditQr) btnDlEditQr.addEventListener('click', () => {
+        const c = document.getElementById('edit-qr-canvas');
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `DreArNime-QR-${(document.getElementById('edit-name').value || 'slot').trim()}.png`;
+        a.click();
+      });
+      const slotForm = document.getElementById('slot-form');
+      if (slotForm) slotForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idInput = document.getElementById('edit-slot-id').value;
+        const name = document.getElementById('edit-name').value.trim();
+        if (!name) return;
+        const isNew = !idInput;
+        const id = isNew ? 'slot-' + Date.now() : idInput;
+        const prev = isNew ? null : slots.find((x) => x.id === id);
+        const slotObj = {
+          id, name,
+          author: document.getElementById('edit-author').value.trim(),
+          code: document.getElementById('edit-qr-code').value.trim() || generateQRCodeText(),
+          type: editFormat || 'CHIBI',
+          isDemo: prev?.isDemo || false,
+          favoritePose: prev?.favoritePose || 'neutral',
+          iconDataUrl: editIcon || FALLBACK_AVATAR_SVG,
+          bgDataUrl: editBg || null,
+          modelName: editModelName || 'Naomi-chan (Procedural)',
+          hasModel: !!editBlob,
+          calibration: prev?.calibration || { ...calib },
+          transform: prev?.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 }
+        };
+        await idbPut('slots', slotObj);
+        if (editBlob) await idbPut('models', { id, blob: editBlob });
+        if (editTextures.length) await idbPut('textures', { slotId: id, items: editTextures });
+        else if (!isNew) await idbDelete('textures', id);
+        if (isNew) slots.push(slotObj);
+        else slots = slots.map((x) => (x.id === id ? slotObj : x));
+        document.getElementById('slot-modal').classList.add('hidden');
+        renderSlotsGrid();
+        await loadSlotIntoAR(slotObj);
+        showToast(`Personagem "${name}" salvo!`, 'success');
+      });
+
+      // ===== Texturas (opcoes) =====
+      const applyTexOpts = () => {
+        const flipEl = document.getElementById('chk-tex-flipy');
+        const dblEl = document.getElementById('chk-tex-doubleside');
+        const alphaEl = document.getElementById('chk-tex-alphatest');
+        const rangeEl = document.getElementById('ctrl-tex-alphatest');
+        if (flipEl) texOpts.flipY = flipEl.checked;
+        if (dblEl) texOpts.doubleSide = dblEl.checked;
+        if (alphaEl) texOpts.alphaTest = alphaEl.checked;
+        if (rangeEl) {
+          texOpts.alphaThreshold = parseFloat(rangeEl.value) || 0.35;
+          const lbl = document.getElementById('val-alphatest');
+          if (lbl) lbl.textContent = texOpts.alphaThreshold.toFixed(2);
+        }
+        if (currentModelObj) normalizeMaterials(currentModelObj, false, true);
+      };
+      ['chk-tex-flipy', 'chk-tex-doubleside', 'chk-tex-alphatest'].forEach((id) => {
+        const el = document.getElementById(id); if (el) el.addEventListener('change', applyTexOpts);
+      });
+      const rangeAlpha = document.getElementById('ctrl-tex-alphatest');
+      if (rangeAlpha) rangeAlpha.addEventListener('input', applyTexOpts);
+
+      // ===== Poses & Studio Manual =====
+      const btnResetPose = document.getElementById('btn-reset-pose');
+      if (btnResetPose) btnResetPose.addEventListener('click', () => {
+        activePoseId = 'neutral'; poseSource = 'drearnime';
+        const sel = document.getElementById('pose-source-select'); if (sel) sel.value = 'drearnime';
+        if (activeAction) activeAction.stop();
+        renderPosesGrid();
+      });
+      const poseSrcSel = document.getElementById('pose-source-select');
+      if (poseSrcSel) poseSrcSel.addEventListener('change', (e) => {
+        poseSource = e.target.value;
+        const clipSel = document.getElementById('anim-clip-select');
+        if (poseSource === 'embedded' && currentActions.length > 0) {
+          if (clipSel) clipSel.classList.remove('hidden');
+          if (activeAction) activeAction.stop();
+          activeAction = currentActions[parseInt(clipSel?.value || '0', 10) || 0];
+          if (activeAction) activeAction.reset().play();
+        } else {
+          if (clipSel) clipSel.classList.add('hidden');
+          if (activeAction) activeAction.stop();
+        }
+      });
+      const clipSel = document.getElementById('anim-clip-select');
+      if (clipSel) clipSel.addEventListener('change', (e) => {
+        if (activeAction) activeAction.stop();
+        activeAction = currentActions[parseInt(e.target.value, 10) || 0];
+        if (activeAction) activeAction.reset().play();
+      });
+      const btnAnimToggle = document.getElementById('btn-anim-toggle');
+      if (btnAnimToggle) btnAnimToggle.addEventListener('click', (e) => {
+        animPlaying = !animPlaying;
+        e.currentTarget.textContent = animPlaying ? '⏸' : '▶️';
+      });
+      const ctrlSpread = document.getElementById('ctrl-neutral-arm-spread');
+      if (ctrlSpread) ctrlSpread.addEventListener('input', (e) => {
+        calib.neutralArmSpread = parseFloat(e.target.value) || 0.14;
+        const lbl = document.getElementById('jv-neutralArmSpread'); if (lbl) lbl.textContent = calib.neutralArmSpread.toFixed(2);
+        try { localStorage.setItem('drearnime-arm-spread', String(calib.neutralArmSpread)); } catch {}
+      });
+      const btnFlipFwd = document.getElementById('btn-flip-forward');
+      if (btnFlipFwd) btnFlipFwd.addEventListener('click', () => {
+        calib.flipForward = !calib.flipForward;
+        const lbl = document.getElementById('lbl-flip-fwd'); if (lbl) lbl.textContent = calib.flipForward ? 'Invertido' : 'Normal';
+      });
+      const btnRecal = document.getElementById('btn-recalibrate-arms');
+      if (btnRecal) btnRecal.addEventListener('click', () => {
+        if (currentModelObj) inspectSkeleton(currentModelObj, currentVRM);
+        showToast('Ossos recalibrados!', 'info');
+      });
+      const btnSaveCalib = document.getElementById('btn-save-calib');
+      if (btnSaveCalib) btnSaveCalib.addEventListener('click', async () => {
+        const s = slots.find((x) => x.id === activeSlotId); if (!s) return;
+        s.calibration = { ...calib }; await idbPut('slots', s);
+        showToast('Calibração salva no slot!', 'success');
+      });
+      document.querySelectorAll('.joint-slider').forEach((sl) => {
+        sl.addEventListener('input', () => {
+          const k = sl.dataset.joint; const v = parseFloat(sl.value) || 0;
+          manual[k] = v;
+          const lbl = document.getElementById(`jv-${k}`); if (lbl) lbl.textContent = `${v}°`;
+          activePoseId = 'custom'; renderPosesGrid();
+        });
+      });
+      const btnResetJoints = document.getElementById('btn-reset-manual-joints');
+      if (btnResetJoints) btnResetJoints.addEventListener('click', () => {
+        Object.keys(manual).forEach((k) => { manual[k] = 0; const lbl = document.getElementById(`jv-${k}`); if (lbl) lbl.textContent = '0°'; });
+        document.querySelectorAll('.joint-slider').forEach((sl) => { sl.value = 0; });
+        showToast('Articulações resetadas!', 'info');
+      });
+
+      // ===== QR Code & Ajustes =====
+      const btnStartQr = document.getElementById('btn-start-qr-cam');
+      if (btnStartQr) btnStartQr.addEventListener('click', startQRCamera);
+      const inputQrImg = document.getElementById('input-qr-image');
+      if (inputQrImg) inputQrImg.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f || typeof window.jsQR !== 'function') return;
+        const img = new Image(); const u = URL.createObjectURL(f);
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+          const code = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+          URL.revokeObjectURL(u);
+          if (!code) { showToast('Nenhum QR encontrado na imagem.', 'error'); return; }
+          const m = slots.find((s) => (s.code || '').toUpperCase() === code.data.trim().toUpperCase());
+          if (m) invokeQR(m); else showToast(`QR não vinculado: ${code.data}`, 'info');
+        };
+        img.src = u; e.target.value = '';
+      });
+      const btnSimQr = document.getElementById('btn-simulate-qr');
+      if (btnSimQr) btnSimQr.addEventListener('click', () => {
+        const list = document.getElementById('sim-qr-list'); list.innerHTML = '';
+        slots.forEach((s) => {
+          const b = document.createElement('button');
+          b.className = 'w-full btn-soft rounded-2xl p-2.5 flex items-center gap-3 text-left';
+          b.innerHTML = `<img src="${s.iconDataUrl || FALLBACK_AVATAR_SVG}" class="w-10 h-10 rounded-xl object-cover bg-white" alt=""/><div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(s.name)}</div><div class="text-[10px] font-mono opacity-65 truncate">${escapeHtml(s.code || '')}</div></div>`;
+          b.addEventListener('click', () => { document.getElementById('sim-qr-modal').classList.add('hidden'); invokeQR(s); });
+          list.appendChild(b);
+        });
+        document.getElementById('sim-qr-modal').classList.remove('hidden');
+      });
+      const btnSimClose = document.getElementById('btn-sim-qr-close');
+      if (btnSimClose) btnSimClose.addEventListener('click', () => document.getElementById('sim-qr-modal').classList.add('hidden'));
+      const btnQrClose = document.getElementById('btn-qr-view-close');
+      if (btnQrClose) btnQrClose.addEventListener('click', () => document.getElementById('qr-view-modal').classList.add('hidden'));
+      const qrColor = document.getElementById('qr-view-color');
+      if (qrColor) qrColor.addEventListener('input', () => {
+        renderQRToCanvas(document.getElementById('qr-view-canvas'), document.getElementById('qr-view-code-input').value, 200, qrColor.value, true);
+      });
+      const btnQrDl = document.getElementById('btn-qr-view-download');
+      if (btnQrDl) btnQrDl.addEventListener('click', () => {
+        const c = document.getElementById('qr-view-canvas');
+        const a = document.createElement('a'); a.href = c.toDataURL('image/png');
+        a.download = `DreArNime-QR-${(qrViewSlot?.name || 'slot').replace(/\s+/g, '_')}.png`; a.click();
+      });
+      document.querySelectorAll('.chk-watermark-toggle').forEach((chk) => {
+        chk.addEventListener('change', (e) => setWatermarkEnabled(e.target.checked));
+      });
+      const btnExport = document.getElementById('btn-export-backup');
+      if (btnExport) btnExport.addEventListener('click', async () => {
+        const folders = await idbGetAll('folders');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: '6.3', exportedAt: Date.now(), slots, folders }, null, 2)], { type: 'application/json' }));
+        a.download = `DreArNime-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        showToast('Backup exportado!', 'success');
+      });
+      const inputImport = document.getElementById('input-import-backup');
+      if (inputImport) inputImport.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          if (Array.isArray(data.slots)) { for (const s of data.slots) await idbPut('slots', s); slots = await idbGetAll('slots'); }
+          if (Array.isArray(data.folders)) { for (const fl of data.folders) await idbPut('folders', fl); }
+          renderSlotsGrid(); await renderGallery(); updateSettingsGallerySummary();
+          showToast('Backup importado!', 'success');
+        } catch { showToast('Arquivo JSON inválido.', 'error'); }
+        e.target.value = '';
+      });
+      const btnResetDemo = document.getElementById('btn-reset-demo');
+      if (btnResetDemo) btnResetDemo.addEventListener('click', () => {
+        askConfirm('Restaurar Demo?', 'Isso recria o slot Naomi-chan (Demo).', async () => {
+          const n = createNaomiSlot(); await idbPut('slots', n);
+          slots = await idbGetAll('slots'); await loadSlotIntoAR(n); renderSlotsGrid();
+          showToast('Naomi-chan restaurada!', 'success');
+        });
+      });
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+      const btnInstallPwa = document.getElementById('btn-install-pwa');
+      if (btnInstallPwa) btnInstallPwa.addEventListener('click', async () => {
+        if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); deferredInstallPrompt = null; }
+        else document.getElementById('pwa-install-hint').classList.remove('hidden');
+      });
+      const btnShareHtml = document.getElementById('btn-share-html');
+      if (btnShareHtml) btnShareHtml.addEventListener('click', async () => {
+        const file = new File([getFullHTML()], 'DreArNime.html', { type: 'text/html' });
+        if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ title: 'DreArNime.html', files: [file] }); return; } catch {} }
+        downloadHTML('DreArNime.html');
+      });
+      const btnCopyHtml = document.getElementById('btn-copy-html');
+      if (btnCopyHtml) btnCopyHtml.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(getFullHTML()); showToast('HTML copiado!', 'success'); }
+        catch { showToast('Não foi possível copiar automaticamente.', 'error'); }
+      });
+      const chkPreview = document.getElementById('chk-preview-app-mode');
+      if (chkPreview) chkPreview.addEventListener('change', (e) => {
+        previewAppMode = e.target.checked;
+        try { localStorage.setItem('drearnime_preview_app', previewAppMode ? '1' : '0'); } catch {}
+        applyAppModeUI();
+      });
+      ['btn-open-browser-top', 'btn-open-browser-settings'].forEach((id) => {
+        const el = document.getElementById(id); if (el) el.addEventListener('click', () => document.getElementById('browser-modal').classList.remove('hidden'));
+      });
+      const btnCloseBrowser = document.getElementById('btn-close-browser-modal');
+      if (btnCloseBrowser) btnCloseBrowser.addEventListener('click', () => document.getElementById('browser-modal').classList.add('hidden'));
+      const btnDlWebHtml = document.getElementById('btn-download-web-html');
+      if (btnDlWebHtml) btnDlWebHtml.addEventListener('click', () => downloadHTML('DreArNime.html'));
+      const btnExitPreview = document.getElementById('btn-exit-app-preview');
+      if (btnExitPreview) btnExitPreview.addEventListener('click', () => {
+        previewAppMode = false;
+        try { localStorage.setItem('drearnime_preview_app', '0'); } catch {}
+        applyAppModeUI();
+        document.getElementById('browser-modal').classList.add('hidden');
+      });
+
       document.getElementById('btn-confirm-cancel').addEventListener('click', () => { confirmAction = null; document.getElementById('confirm-modal').classList.add('hidden'); });
       document.getElementById('btn-confirm-ok').addEventListener('click', async () => { document.getElementById('confirm-modal').classList.add('hidden'); if (confirmAction) { const fn = confirmAction; confirmAction = null; await fn(); } });
     }

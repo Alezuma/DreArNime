@@ -1249,9 +1249,20 @@
 
     function initThreeStage() {
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+        // O WebXR AR precisa de framebuffer transparente para o passthrough
+        // da câmera do ARCore aparecer atrás do modelo 3D.
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          premultipliedAlpha: false,
+          antialias: true,
+          preserveDrawingBuffer: true
+        });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.setClearColor(0x000000, 0);
+        renderer.setClearAlpha(0);
+        renderer.autoClear = true;
         renderer.xr.enabled = true;
 
         scene = new THREE.Scene();
@@ -1313,7 +1324,7 @@
         if (!supported) { showToast('ARCore / WebXR não suportado neste dispositivo.', 'info'); return; }
         const session = await navigator.xr.requestSession('immersive-ar', {
           requiredFeatures: ['hit-test'],
-          optionalFeatures: ['dom-overlay'],
+          optionalFeatures: ['dom-overlay', 'local-floor'],
           domOverlay: { root: document.body }
         });
 
@@ -1328,7 +1339,11 @@
         videoEl.classList.add('hidden');
         bgImgEl.classList.add('hidden');
         document.getElementById('anime-default-bg').style.opacity = '0';
+        // Não desenhar um fundo opaco: no modo immersive-ar o alpha 0
+        // permite que o navegador componha a imagem real da câmera/ARCore.
         scene.background = null;
+        renderer.setClearColor(0x000000, 0);
+        renderer.setClearAlpha(0);
 
         renderer.xr.setReferenceSpaceType('local');
         await renderer.xr.setSession(session);
@@ -1378,6 +1393,8 @@
           if (xrController) xrController.removeEventListener('select', onSelect);
           if (xrHitTestSource) { try { xrHitTestSource.cancel(); } catch {} xrHitTestSource = null; }
           xrSession = null; xrLocalSpace = null; xrViewerSpace = null; xrPlaced = false;
+          // Mantém o canvas transparente também depois de sair do WebXR.
+          if (renderer) { renderer.setClearColor(0x000000, 0); renderer.setClearAlpha(0); }
           xrReticle.visible = false;
           characterRoot.visible = true;
           shadowRingGroup.visible = showAnchorRing;

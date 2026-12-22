@@ -194,7 +194,7 @@
 </head>
 <body>
 
-  <!-- ======================== 1. SPLASH SCREEN (SEM PINGUINHO ROSA) ======================== -->
+  <!-- ======================== 1. SPLASH SCREEN ======================== -->
   <div id="splash-screen" class="fixed inset-0 z-[120] flex flex-col items-center justify-center transition-opacity duration-300" style="background: var(--bg-grad);">
     <div class="bg-white rounded-3xl p-4 border border-indigo-950/10 shadow-lg mb-4 animate-float">
       <svg class="w-20 h-24" viewBox="0 0 120 144" fill="none" aria-hidden="true">
@@ -259,7 +259,7 @@
     <!-- ÁREA PRINCIPAL -->
     <main class="flex-1 relative overflow-hidden">
 
-      <!-- ============ ABA 1: PALCO AR (ATIVA POR PADRÃO) ============ -->
+      <!-- ============ ABA 1: PALCO AR ============ -->
       <section id="tab-ar" class="absolute inset-0 flex flex-col">
         <div id="ar-stage" class="flex-1 w-full h-full">
           <div id="anime-default-bg"></div>
@@ -327,7 +327,7 @@
               </div>
 
               <div id="place-mode-banner" class="hidden btn-primary rounded-2xl px-4 py-2 text-xs font-bold shadow-lg flex items-center gap-2 pointer-events-auto">
-                <span>🎯 Toque no chão para posicionar</span>
+                <span>🎯 Toque fora do círculo para posicionar (arraste p/ orbitar)</span>
                 <button id="btn-cancel-place" class="underline text-[11px] opacity-85">Cancelar</button>
               </div>
 
@@ -489,7 +489,7 @@
               </button>
               <button id="btn-place-floor" class="btn-accent rounded-2xl p-3 text-left flex flex-col gap-0.5">
                 <span class="text-xs font-bold">🎯 Definir Posição no Chão</span>
-                <span class="text-[10px] opacity-90">Toque no chão para posicionar</span>
+                <span class="text-[10px] opacity-90">Toque fora do círculo para posicionar</span>
               </button>
             </div>
             <div class="flex flex-wrap gap-2 mb-3">
@@ -497,6 +497,10 @@
               <button id="btn-gyro-toggle" class="btn-soft rounded-xl px-3 py-2 text-[11px] font-bold">🧭 <span id="gyro-label">Giroscópio 360°</span></button>
               <button id="btn-toggle-anchor-ring" class="btn-soft rounded-xl px-3 py-2 text-[11px] font-bold">⭕ Sombra: <span id="anchor-ring-label">Visível</span></button>
             </div>
+            <label class="flex items-center gap-2 text-[11px] font-bold cursor-pointer p-2.5 rounded-2xl mb-2" style="background: var(--pill-bg);">
+              <input id="chk-eye-track" type="checkbox" class="accent-pink-500 w-4 h-4" checked>
+              Olhos/pupilas acompanham a câmera (quando houver ossos/olhos)
+            </label>
             <label class="flex items-center gap-2 text-[11px] font-bold cursor-pointer p-2.5 rounded-2xl" style="background: var(--pill-bg);">
               <input id="chk-hide-ring-capture-anchor" type="checkbox" class="accent-pink-500 w-4 h-4 chk-hide-ring-capture" checked>
               Ocultar círculo/sombra ao gravar ou tirar foto
@@ -697,7 +701,7 @@
               </svg>
             </div>
             <div class="text-xl font-bold" style="color: var(--brand);">DreArNime</div>
-            <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">Dreaming with Animes in Reality • v6.2 WebXR</div>
+            <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">Dreaming with Animes in Reality • v6.3 WebXR</div>
             <button id="btn-reset-demo" class="mt-3 btn-soft rounded-xl px-3 py-1.5 text-[11px] font-bold">Restaurar Demo (Naomi-chan)</button>
           </div>
         </div>
@@ -1120,10 +1124,6 @@
         if (withFrame) { ctx.font = '700 15px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('DreArNime', size / 2, size + 20); }
       } catch (e) { console.warn('Erro QR:', e); }
     }
-    function downloadCanvasPNG(canvasEl, filename) {
-      const a = document.createElement('a'); a.download = filename; a.href = canvasEl.toDataURL('image/png');
-      document.body.appendChild(a); a.click(); a.remove();
-    }
 
     const DB_NAME = 'DreArNimeDB', DB_VERSION = 6;
     let db = null;
@@ -1225,14 +1225,16 @@
     let currentModelObj = null, currentVRM = null, modelHeight = 1.6, baseFloorY = 0;
     let mixer = null, currentActions = [], activeAction = null;
     let animPlaying = true, poseSource = 'drearnime', activePoseId = 'neutral';
-    let anchorLocked = false, placeMode = false, showAnchorRing = true, hideRingOnCapture = true, gyroEnabled = false, gyroBaseAlpha = null;
+    let anchorLocked = false, placeMode = false, showAnchorRing = true, hideRingOnCapture = true, eyeTrackEnabled = true;
+    let gyroEnabled = false, gyroBaseAlpha = null, isDraggingOrbit = false;
     let runPhase = 0, jumpTime = 0;
 
     let activeObjectUrls = [], editTexPreviewUrls = [], loadedTexturesMap = new Map(), detectedMaterials = [];
     const texOpts = { flipY: true, doubleSide: true, alphaTest: false, alphaThreshold: 0.35 };
     const calib = { flipForward: false, neutralArmSpread: safeGetArmSpread() };
     const manual = { spinePitch: 0, headPitch: 0, lArmPitch: 0, rArmPitch: 0, lElbowBend: 0, rElbowBend: 0, lHipFlex: 0, rHipFlex: 0, lKneeBend: 0, rKneeBend: 0 };
-    let rig = { type: 'none', count: 0, bones: {}, restLocalQuat: {}, restLocalDir: {}, restHipsLocalPos: null };
+    let rig = { type: 'none', count: 0, bones: {}, eyeNodes: [], restLocalQuat: {}, restLocalDir: {}, restHipsLocalPos: null };
+    let naomiEyes = { left: null, right: null, restLeft: null, restRight: null };
     const clock = new THREE.Clock(), DEG = Math.PI / 180;
     const raycaster = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pointerNDC = new THREE.Vector2(), hitPoint = new THREE.Vector3();
     const canvas = document.getElementById('three-canvas');
@@ -1250,6 +1252,8 @@
 
         controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true; controls.dampingFactor = 0.08; controls.target.set(0, 0.8, 0);
+        controls.addEventListener('start', () => { isDraggingOrbit = true; });
+        controls.addEventListener('end', () => { isDraggingOrbit = false; });
 
         scene.add(new THREE.AmbientLight(0xffffff, 0.75));
         scene.add(new THREE.HemisphereLight(0xfff6fb, 0xc8d2ff, 1.15));
@@ -1263,7 +1267,6 @@
         outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.008; shadowRingGroup.add(outerRing);
         scene.add(shadowRingGroup);
 
-        // Retículo WebXR (anel rosa que acompanha o chão real detectado pelo ARCore)
         xrReticle = new THREE.Mesh(
           new THREE.RingGeometry(0.18, 0.24, 48).rotateX(-Math.PI / 2),
           new THREE.MeshBasicMaterial({ color: 0xf283b6, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
@@ -1292,21 +1295,14 @@
 
     // ==================== WEBXR HIT-TEST COMPLETO ====================
     async function startWebXRSession() {
-      if (xrSession) {
-        await xrSession.end();
-        return;
-      }
-      if (!webglReady || !renderer) {
-        showToast('WebGL indisponível para WebXR.', 'error'); return;
-      }
+      if (xrSession) { await xrSession.end(); return; }
+      if (!webglReady || !renderer) { showToast('WebGL indisponível para WebXR.', 'error'); return; }
       if (!navigator.xr || typeof navigator.xr.isSessionSupported !== 'function') {
         showToast('WebXR indisponível neste navegador. Use a Câmera AR.', 'info'); return;
       }
       try {
         const supported = await navigator.xr.isSessionSupported('immersive-ar');
-        if (!supported) {
-          showToast('ARCore / WebXR não suportado neste dispositivo.', 'info'); return;
-        }
+        if (!supported) { showToast('ARCore / WebXR não suportado neste dispositivo.', 'info'); return; }
         const session = await navigator.xr.requestSession('immersive-ar', {
           requiredFeatures: ['hit-test'],
           optionalFeatures: ['dom-overlay'],
@@ -1315,9 +1311,10 @@
 
         xrSession = session;
         xrPlaced = false;
+        placeMode = false;
+        document.getElementById('place-mode-banner').classList.add('hidden');
         if (controls) controls.enabled = false;
 
-        // Oculta vídeo 2D e fundo padrão para a câmera real do WebXR aparecer por trás
         isCameraBgMode = false;
         if (arCameraStream) { arCameraStream.getTracks().forEach((t) => t.stop()); arCameraStream = null; }
         videoEl.classList.add('hidden');
@@ -1332,24 +1329,19 @@
         xrLocalSpace = await session.requestReferenceSpace('local');
         xrHitTestSource = await session.requestHitTestSource({ space: xrViewerSpace });
 
-        // Esconde a personagem até o usuário tocar no círculo no chão
         characterRoot.visible = false;
         shadowRingGroup.visible = false;
         xrReticle.visible = false;
 
-        // Configura o toque na tela (evento select do WebXR)
         xrController = renderer.xr.getController(0);
         const onSelect = () => {
-          if (xrPlaced) return;
-          if (!xrReticle.visible) return;
-
+          if (xrPlaced || !xrReticle.visible) return;
           const pos = new THREE.Vector3();
           const quat = new THREE.Quaternion();
           const scale = new THREE.Vector3();
           xrReticle.matrix.decompose(pos, quat, scale);
 
           characterRoot.position.copy(pos);
-          // Mantém a personagem em pé olhando para a câmera no momento de fixar
           const camPos = new THREE.Vector3();
           camera.getWorldPosition(camPos);
           characterRoot.rotation.set(0, Math.atan2(camPos.x - pos.x, camPos.z - pos.z), 0);
@@ -1362,13 +1354,12 @@
 
           xrPlaced = true;
           xrReticle.visible = false;
-          document.getElementById('xr-banner-text').textContent = '✓ Fixada! Mova a câmera para ver em volta';
+          document.getElementById('xr-banner-text').textContent = '✓ Fixada! Ande/olhe ao redor';
           document.getElementById('btn-xr-reposition').classList.remove('hidden');
-          showToast('Personagem fixada no ambiente! Move em volta dela 🎯', 'success');
+          showToast('Personagem fixada no ambiente! 🎯', 'success');
         };
         xrController.addEventListener('select', onSelect);
 
-        // UI do banner WebXR ativo
         document.getElementById('drawer-anchor').classList.add('hidden');
         document.getElementById('xr-banner-text').textContent = '🌐 Aponte para o chão e toque no círculo para fixar';
         document.getElementById('btn-xr-reposition').classList.add('hidden');
@@ -1378,10 +1369,7 @@
         session.addEventListener('end', () => {
           if (xrController) xrController.removeEventListener('select', onSelect);
           if (xrHitTestSource) { try { xrHitTestSource.cancel(); } catch {} xrHitTestSource = null; }
-          xrSession = null;
-          xrLocalSpace = null;
-          xrViewerSpace = null;
-          xrPlaced = false;
+          xrSession = null; xrLocalSpace = null; xrViewerSpace = null; xrPlaced = false;
           xrReticle.visible = false;
           characterRoot.visible = true;
           shadowRingGroup.visible = showAnchorRing;
@@ -1402,6 +1390,7 @@
     // ==================== NAOMI-CHAN 3D ====================
     function buildNaomiChan3D() {
       const root = new THREE.Group(); root.name = 'NaomiChanProcedural';
+      naomiEyes = { left: null, right: null, restLeft: null, restRight: null };
       const skin = new THREE.MeshStandardMaterial({ color: 0xffece2, roughness: 0.76, metalness: 0.0 });
       const navy = new THREE.MeshStandardMaterial({ color: 0x221f4b, roughness: 0.68, metalness: 0.0 });
       const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.0 });
@@ -1450,12 +1439,18 @@
 
       const face = new THREE.Group(); face.position.set(0, 0.21, 0); head.add(face);
       [-1, 1].forEach((side) => {
+        const eyePivot = new THREE.Group();
+        eyePivot.position.set(side * 0.082, -0.015, R - 0.012);
         const eyeBase = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 14), eyeMat);
-        eyeBase.scale.set(0.86, 1.12, 0.42); eyeBase.position.set(side * 0.082, -0.015, R - 0.012); face.add(eyeBase);
+        eyeBase.scale.set(0.86, 1.12, 0.42); eyePivot.add(eyeBase);
         const iris = new THREE.Mesh(new THREE.SphereGeometry(0.029, 14, 12), irisMat);
-        iris.scale.set(0.85, 0.92, 0.38); iris.position.set(side * 0.082, -0.030, R - 0.002); face.add(iris);
+        iris.scale.set(0.85, 0.92, 0.38); iris.position.set(0, -0.015, 0.010); eyePivot.add(iris);
         const shine = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), shineMat);
-        shine.scale.set(1, 1, 0.4); shine.position.set(side * 0.082 + 0.012, 0.006, R + 0.006); face.add(shine);
+        shine.scale.set(1, 1, 0.4); shine.position.set(0.012, 0.021, 0.018); eyePivot.add(shine);
+        face.add(eyePivot);
+        if (side > 0) { naomiEyes.left = eyePivot; naomiEyes.restLeft = eyePivot.quaternion.clone(); }
+        else { naomiEyes.right = eyePivot; naomiEyes.restRight = eyePivot.quaternion.clone(); }
+
         const blush = new THREE.Mesh(new THREE.CircleGeometry(0.031, 16), blushMat);
         blush.scale.set(1.25, 0.65, 1); blush.position.set(side * 0.128, -0.064, R - 0.046); blush.rotation.y = side * 0.62; face.add(blush);
       });
@@ -1519,11 +1514,15 @@
     }
 
     function inspectSkeleton(rootObj, vrm = null) {
-      rig = { type: 'none', count: 0, bones: {}, restLocalQuat: {}, restLocalDir: {}, restHipsLocalPos: null };
+      rig = { type: 'none', count: 0, bones: {}, eyeNodes: [], restLocalQuat: {}, restLocalDir: {}, restHipsLocalPos: null };
       if (!rootObj) { updateRigBadge('Nenhum', 0); return; }
       if (vrm?.humanoid) {
         try { vrm.humanoid.autoUpdateHumanBones = false; } catch {}
         Object.keys(BONE_ALIASES).forEach((k) => { const n = vrm.humanoid.getRawBoneNode?.(k); if (n) rig.bones[k] = n; });
+        ['leftEye', 'rightEye'].forEach((ek) => {
+          const en = vrm.humanoid.getRawBoneNode?.(ek);
+          if (en) rig.eyeNodes.push({ node: en, restQuat: en.quaternion.clone() });
+        });
         rig.type = 'VRM';
       } else {
         const nodes = []; rootObj.traverse((o) => { if (o.isBone || o.name) nodes.push(o); });
@@ -1533,6 +1532,13 @@
           if (!f) f = nodes.find((o) => o.isBone && aliases.some((al) => al.length >= 5 && cleanName(o.name).includes(al)));
           if (f) rig.bones[std] = f;
         }
+        const eyeKeys = ['eye_l', 'eye_r', 'lefteye', 'righteye', 'eyel', 'eyer', 'pupil', 'eyes', '目', '左目', '右目'];
+        nodes.forEach((o) => {
+          const cn = cleanName(o.name);
+          if (eyeKeys.some((k) => cn === k || cn.includes(k))) {
+            rig.eyeNodes.push({ node: o, restQuat: o.quaternion.clone() });
+          }
+        });
         rig.type = rootObj.name === 'NaomiChanProcedural' ? 'Naomi-chan' : (Object.keys(rig.bones).length ? 'Auto-Rig' : 'none');
       }
       if (characterRoot) characterRoot.updateMatrixWorld(true);
@@ -1554,6 +1560,42 @@
       rig.count = Object.keys(rig.bones).length;
       if (rig.type === 'Naomi-chan' && rig.count > 0) updateRigBadge('Naomi-chan', 16);
       else updateRigBadge(rig.type, rig.count);
+    }
+
+    const _camWorld = new THREE.Vector3(), _eyeWorld = new THREE.Vector3(), _toCam = new THREE.Vector3(), _headInvQ = new THREE.Quaternion(), _eyeEuler = new THREE.Euler();
+    function updateEyeTracking(dt) {
+      if (!eyeTrackEnabled || !camera || !characterRoot || !characterRoot.visible) return;
+      camera.getWorldPosition(_camWorld);
+      const maxYaw = 0.28, maxPitch = 0.18, smooth = THREE.MathUtils.clamp(dt * 8, 0.05, 0.35);
+
+      if (rig.eyeNodes.length > 0) {
+        const headRef = rig.bones.head || characterRoot;
+        headRef.getWorldQuaternion(_headInvQ).invert();
+        rig.eyeNodes.forEach(({ node, restQuat }) => {
+          node.getWorldPosition(_eyeWorld);
+          _toCam.copy(_camWorld).sub(_eyeWorld).normalize().applyQuaternion(_headInvQ);
+          const yaw = THREE.MathUtils.clamp(Math.atan2(_toCam.x, Math.max(0.05, _toCam.z)), -maxYaw, maxYaw);
+          const pitch = THREE.MathUtils.clamp(-Math.asin(THREE.MathUtils.clamp(_toCam.y, -1, 1)), -maxPitch, maxPitch);
+          _eyeEuler.set(pitch, yaw, 0, 'YXZ');
+          const targetQ = restQuat.clone().multiply(new THREE.Quaternion().setFromEuler(_eyeEuler));
+          node.quaternion.slerp(targetQ, smooth);
+        });
+        return;
+      }
+
+      if (rig.type === 'Naomi-chan' && naomiEyes.left && naomiEyes.right && naomiEyes.restLeft && naomiEyes.restRight) {
+        const headRef = rig.bones.head || characterRoot;
+        headRef.getWorldQuaternion(_headInvQ).invert();
+        [[naomiEyes.left, naomiEyes.restLeft], [naomiEyes.right, naomiEyes.restRight]].forEach(([eye, restQ]) => {
+          eye.getWorldPosition(_eyeWorld);
+          _toCam.copy(_camWorld).sub(_eyeWorld).normalize().applyQuaternion(_headInvQ);
+          const yaw = THREE.MathUtils.clamp(Math.atan2(_toCam.x, Math.max(0.05, _toCam.z)), -0.18, 0.18);
+          const pitch = THREE.MathUtils.clamp(-Math.asin(THREE.MathUtils.clamp(_toCam.y, -1, 1)), -0.12, 0.12);
+          _eyeEuler.set(pitch, yaw, 0, 'YXZ');
+          const targetQ = restQ.clone().multiply(new THREE.Quaternion().setFromEuler(_eyeEuler));
+          eye.quaternion.slerp(targetQ, smooth);
+        });
+      }
     }
 
     const _vDir = new THREE.Vector3(), _pWQ = new THREE.Quaternion(), _bWQ = new THREE.Quaternion(), _bWD = new THREE.Vector3(), _dWQ = new THREE.Quaternion(), _tWQ = new THREE.Quaternion(), _tLQ = new THREE.Quaternion(), _eT = new THREE.Euler(), _qM = new THREE.Quaternion();
@@ -1908,13 +1950,13 @@
       });
     }
     function applyTransformUI(t) {
-      if (characterRoot) {
+      if (characterRoot && !xrSession) {
         characterRoot.scale.setScalar(t.scale ?? 1);
         characterRoot.position.set(t.px ?? 0, t.py ?? 0, t.pz ?? 0);
         characterRoot.rotation.y = THREE.MathUtils.degToRad(t.ry ?? 0);
       }
-      if (shadowRingGroup) shadowRingGroup.position.set(t.px ?? 0, t.py ?? 0, t.pz ?? 0);
-      if (controls) controls.target.set(t.px ?? 0, (t.py ?? 0) + 0.8, t.pz ?? 0);
+      if (shadowRingGroup && !xrSession) shadowRingGroup.position.set(t.px ?? 0, t.py ?? 0, t.pz ?? 0);
+      if (controls && !xrSession) controls.target.set(t.px ?? 0, (t.py ?? 0) + 0.8, t.pz ?? 0);
       document.getElementById('ctrl-scale').value = t.scale ?? 1; document.getElementById('val-scale').textContent = (t.scale ?? 1).toFixed(2) + 'x';
       document.getElementById('ctrl-px').value = t.px ?? 0; document.getElementById('val-px').textContent = (t.px ?? 0).toFixed(2);
       document.getElementById('ctrl-py').value = t.py ?? 0; document.getElementById('val-py').textContent = (t.py ?? 0).toFixed(2);
@@ -1945,10 +1987,11 @@
       lbl.textContent = 'Indisponível neste navegador';
     }
     function handleDeviceOrientation(e) {
-      if (!gyroEnabled || anchorLocked || xrSession || !camera || !controls || e.alpha == null) return;
+      if (!gyroEnabled || anchorLocked || xrSession || isDraggingOrbit || !camera || !controls || e.alpha == null) return;
       if (gyroBaseAlpha === null) gyroBaseAlpha = e.alpha;
       const deltaRad = THREE.MathUtils.degToRad(e.alpha - gyroBaseAlpha);
-      const dist = camera.position.distanceTo(controls.target) || 3.15;
+      const dx = camera.position.x - controls.target.x, dz = camera.position.z - controls.target.z;
+      const dist = Math.hypot(dx, dz) || 3.15;
       camera.position.x = controls.target.x + Math.sin(deltaRad) * dist;
       camera.position.z = controls.target.z + Math.cos(deltaRad) * dist;
     }
@@ -2103,10 +2146,6 @@
       modalEl.classList.remove('hidden');
     }
     function closeLightbox() { closeMediaModal(document.getElementById('gallery-lightbox'), document.getElementById('lightbox-video'), document.getElementById('lightbox-img')); }
-    async function restoreFolderName(slotId) {
-      const f = (await idbGet('folders', slotId)) || { slotId, defaultName: slots.find((s) => s.id === slotId)?.name || 'Personagem', customName: null };
-      f.customName = null; await idbPut('folders', f); showToast('Nome original restaurado!', 'success'); renderGallery();
-    }
 
     let qrViewSlot = null;
     function openQRView(slot) {
@@ -2161,6 +2200,7 @@
       document.getElementById('btn-open-transform').addEventListener('click', () => openDrawer('drawer-transform'));
       document.querySelectorAll('[data-close-drawer]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.closeDrawer).classList.add('hidden')));
 
+      document.getElementById('chk-eye-track').addEventListener('change', (e) => { eyeTrackEnabled = e.target.checked; });
       document.querySelectorAll('.chk-hide-ring-capture').forEach((chk) => {
         chk.addEventListener('change', (e) => {
           hideRingOnCapture = e.target.checked;
@@ -2219,6 +2259,7 @@
 
       document.getElementById('btn-lock-anchor').addEventListener('click', () => {
         anchorLocked = !anchorLocked; if (controls && !xrSession) controls.enabled = !anchorLocked;
+        if (anchorLocked && placeMode) { placeMode = false; document.getElementById('place-mode-banner').classList.add('hidden'); }
         document.getElementById('lock-anchor-label').textContent = anchorLocked ? 'Travada ✓' : 'Fixar Âncora';
         showToast(anchorLocked ? 'Âncora travada!' : 'Âncora destravada.', 'info');
       });
@@ -2240,24 +2281,41 @@
         document.getElementById('anchor-ring-label').textContent = showAnchorRing ? 'Visível' : 'Oculta';
       });
       document.getElementById('btn-place-floor').addEventListener('click', () => {
-        if (anchorLocked) return;
+        if (anchorLocked) { showToast('Destrave a âncora para reposicionar.', 'info'); return; }
         placeMode = true; document.getElementById('place-mode-banner').classList.remove('hidden'); document.getElementById('drawer-anchor').classList.add('hidden');
       });
       document.getElementById('btn-cancel-place').addEventListener('click', () => { placeMode = false; document.getElementById('place-mode-banner').classList.add('hidden'); });
 
+      // Toque fora do círculo separado do gesto de arrasto/órbita
+      let tapStart = null;
       canvas.addEventListener('pointerdown', (e) => {
-        if (!placeMode || xrSession || !webglReady || !camera || !characterRoot || anchorLocked) return;
+        if (xrSession || !webglReady || !camera || !characterRoot || anchorLocked || !placeMode) return;
+        tapStart = { x: e.clientX, y: e.clientY, time: performance.now() };
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!tapStart || xrSession || !webglReady || !camera || !characterRoot || anchorLocked || !placeMode) return;
+        const distPx = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+        const dtMs = performance.now() - tapStart.time;
+        tapStart = null;
+        if (distPx > 12 || dtMs > 450) return;
+
         const rect = canvas.getBoundingClientRect();
         pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointerNDC, camera);
         if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
-          applyTransformUI({ scale: parseFloat(document.getElementById('ctrl-scale').value) || 1, px: THREE.MathUtils.clamp(hitPoint.x, -3, 3), py: parseFloat(document.getElementById('ctrl-py').value) || 0, pz: THREE.MathUtils.clamp(hitPoint.z, -4, 3), ry: parseFloat(document.getElementById('ctrl-ry').value) || 0 });
-          placeMode = false; document.getElementById('place-mode-banner').classList.add('hidden'); showToast('Posicionado no chão! 🎯', 'success');
+          const px = THREE.MathUtils.clamp(hitPoint.x, -3, 3);
+          const py = parseFloat(document.getElementById('ctrl-py').value) || 0;
+          const pz = THREE.MathUtils.clamp(hitPoint.z, -4, 3);
+          const scale = parseFloat(document.getElementById('ctrl-scale').value) || 1;
+          const ry = parseFloat(document.getElementById('ctrl-ry').value) || 0;
+          applyTransformUI({ scale, px, py, pz, ry });
+          placeMode = false; document.getElementById('place-mode-banner').classList.add('hidden');
+          showToast('Posicionado! Arraste para olhar ao redor 🎯', 'success');
         }
       });
 
-      // Restante dos eventos de UI (modelo, texturas, poses, transform, modais)
+      // Upload rápido de modelo e texturas
       document.getElementById('quick-model-upload').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []); if (!files.length) return;
         const exts = ['vrm', 'glb', 'gltf', 'fbx', 'obj', 'dae', 'stl', 'ply'];
@@ -2332,7 +2390,6 @@
         renderer.setAnimationLoop((timestamp, frame) => {
           const dt = Math.min(clock.getDelta(), 0.05);
 
-          // Atualiza Hit-Test do WebXR enquanto a sessão estiver ativa e a personagem não tiver sido fixada
           if (frame && xrSession && xrHitTestSource && xrLocalSpace) {
             if (!xrPlaced) {
               const hits = frame.getHitTestResults(xrHitTestSource);
@@ -2354,6 +2411,7 @@
             if (poseSource === 'embedded' && mixer) mixer.update(dt);
             else if (activePoseId !== 'custom') applyPoseToRig(activePoseId, clock.elapsedTime, dt);
             else applyPoseToRig('neutral', clock.elapsedTime, dt);
+            updateEyeTracking(dt);
             if (currentVRM) { try { currentVRM.update(dt); } catch {} }
           }
           if (controls && !xrSession) controls.update();

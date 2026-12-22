@@ -378,39 +378,78 @@
         return;
       }
 
-      const url = URL.createObjectURL(rec.blob); activeObjectUrls.push(url);
-      const ext = (slot.modelName || slot.type || 'glb').split('.').pop().toLowerCase();
+      const blob = rec.blob instanceof Blob ? rec.blob : new Blob([rec.blob]);
+      const ext = (rec.ext || slot.modelName || slot.type || 'glb').split('.').pop().toLowerCase();
       const manager = new THREE.LoadingManager();
       manager.setURLModifier((req) => {
-        const base = (req.split('/').pop() || '').toLowerCase();
+        const cleanReq = decodeURIComponent((req || '').split('?')[0].split('#')[0]);
+        const base = (cleanReq.split('/').pop() || '').toLowerCase();
         return texMap.get(base) || req;
+      });
+
+      const parseGLTFBuffer = (buf) => new Promise((resolve, reject) => {
+        new GLTFLoader(manager).parse(buf, '', resolve, reject);
       });
 
       try {
         let obj = null;
-        if (ext === 'glb' || ext === 'gltf' || ext === 'vrm') obj = (await new GLTFLoader(manager).loadAsync(url)).scene;
-        else if (ext === 'fbx') obj = await new FBXLoader(manager).loadAsync(url);
-        else if (ext === 'obj') obj = await new OBJLoader(manager).loadAsync(url);
-        else if (ext === 'stl') { const geo = await new STLLoader().loadAsync(url); obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf283b6 })); }
-        else if (ext === 'ply') { const geo = await new PLYLoader().loadAsync(url); obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xa78bfa })); }
-        if (!obj) throw new Error('Formato não suportado');
+        if (ext === 'glb' || ext === 'gltf' || ext === 'vrm') {
+          const buf = await blob.arrayBuffer();
+          const gltf = await parseGLTFBuffer(buf);
+          obj = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+        } else if (ext === 'fbx') {
+          const url = URL.createObjectURL(blob); activeObjectUrls.push(url);
+          obj = await new FBXLoader(manager).loadAsync(url);
+        } else if (ext === 'obj') {
+          const text = await blob.text();
+          obj = new OBJLoader(manager).parse(text);
+        } else if (ext === 'stl') {
+          const buf = await blob.arrayBuffer();
+          const geo = new STLLoader().parse(buf);
+          obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf283b6, side: THREE.DoubleSide }));
+        } else if (ext === 'ply') {
+          const buf = await blob.arrayBuffer();
+          const geo = new PLYLoader().parse(buf);
+          if (!geo.attributes.normal) geo.computeVertexNormals();
+          obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xa78bfa, vertexColors: !!geo.attributes.color, side: THREE.DoubleSide }));
+        }
+        if (!obj) throw new Error(`Formato não suportado: .${ext}`);
 
         const firstTexUrl = Array.from(texMap.values())[0];
+        let fallbackTex = null;
         if (firstTexUrl) {
-          const loadedTex = await new THREE.TextureLoader().loadAsync(firstTexUrl);
-          loadedTex.colorSpace = THREE.SRGBColorSpace; loadedTex.flipY = false;
-          obj.traverse((m) => { if (m.isMesh && m.material) { m.material.map = loadedTex; m.material.needsUpdate = true; } });
+          fallbackTex = await new THREE.TextureLoader().loadAsync(firstTexUrl);
+          fallbackTex.colorSpace = THREE.SRGBColorSpace;
+          fallbackTex.flipY = ext !== 'glb' && ext !== 'gltf' && ext !== 'vrm';
         }
+
+        obj.traverse((m) => {
+          if (!m.isMesh) return;
+          if (m.geometry && !m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          mats.forEach((mat) => {
+            if (!mat) return;
+            mat.side = THREE.DoubleSide;
+            if (fallbackTex && !mat.map) {
+              mat.map = fallbackTex;
+              mat.needsUpdate = true;
+            }
+          });
+        });
 
         fitModel(obj);
         characterWrapper.add(obj);
         currentModelObj = obj;
+        controls.target.set(0, 0.85, 0);
+        camera.position.set(0, 1.15, 3.15);
+        controls.update();
         document.getElementById('rig-status-text').textContent = `Modelo: ${slot.modelName || ext.toUpperCase()}`;
         showToast(`Modelo "${slot.name}" carregado!`, 'success');
       } catch (err) {
-        console.error(err);
+        console.error('Erro ao carregar modelo 3D:', err);
         currentModelObj = buildNaomi(); characterWrapper.add(currentModelObj);
-        showToast('Falha ao ler modelo 3D. Verifique o arquivo.', 'error');
+        const reason = err?.message ? err.message.slice(0, 90) : 'arquivo inválido ou corrompido';
+        showToast(`Falha ao carregar .${ext}: ${reason}`, 'error');
       }
     }
 
@@ -445,14 +484,24 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       const exts = ['vrm', 'glb', 'gltf', 'fbx', 'obj', 'dae', 'stl', 'ply'];
-      const mf = files.find((f) => exts.includes((f.name.split('.').pop() || '').toLowerCase()));
-      const tfs = files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name));
-      if (!mf) return showToast('Selecione um arquivo 3D válido.', 'error');
-      const ext = (mf.name.split('.').pop() || 'GLB').toUpperCase();
+      const getExt = (name) => {
+        const clean = (name || '').split('?')[0].trim().toLowerCase();
+        const idx = clean.lastIndexOf('.');
+        return idx >= 0 ? clean.slice(idx + 1) : '';
+      };
+      const mf = files.find((f) => exts.includes(getExt(f.name)));
+      const tfs = files.filter((f) => /\.(png|jpe?g|webp|bmp|tga)$/i.test(f.name));
+      if (!mf) return showToast('Selecione um arquivo 3D válido (.glb, .gltf, .vrm, .fbx, .obj, .stl, .ply).', 'error');
+      const ext = getExt(mf.name).toUpperCase();
+      const modelBlob = new Blob([await mf.arrayBuffer()], { type: mf.type || 'application/octet-stream' });
+      const texItems = [];
+      for (const f of tfs) {
+        texItems.push({ name: f.name, blob: new Blob([await f.arrayBuffer()], { type: f.type || 'image/png' }) });
+      }
       const ns = { id: 'slot-' + Date.now(), name: mf.name.replace(/\.[^/.]+$/, ''), type: ext, modelName: mf.name, hasModel: true };
       await idbPut('slots', ns);
-      await idbPut('models', { id: ns.id, blob: mf });
-      if (tfs.length) await idbPut('textures', { slotId: ns.id, items: tfs.map((f) => ({ name: f.name, blob: f })) });
+      await idbPut('models', { id: ns.id, blob: modelBlob, fileName: mf.name, ext: getExt(mf.name) });
+      if (texItems.length) await idbPut('textures', { slotId: ns.id, items: texItems });
       slots.push(ns);
       await loadSlotIntoAR(ns);
       e.target.value = '';
@@ -467,21 +516,35 @@
       document.getElementById('slot-modal').classList.remove('hidden');
     };
     document.getElementById('btn-cancel-modal').onclick = () => document.getElementById('slot-modal').classList.add('hidden');
-    document.getElementById('edit-model-file').addEventListener('change', (e) => {
+    document.getElementById('edit-model-file').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       const exts = ['vrm', 'glb', 'gltf', 'fbx', 'obj', 'dae', 'stl', 'ply'];
-      const mf = files.find((f) => exts.includes((f.name.split('.').pop() || '').toLowerCase()));
-      if (mf) { editBlob = mf; editModelName = mf.name; document.getElementById('edit-model-filename').textContent = mf.name; }
-      editTextures = files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name)).map((f) => ({ name: f.name, blob: f }));
+      const getExt = (name) => {
+        const clean = (name || '').split('?')[0].trim().toLowerCase();
+        const idx = clean.lastIndexOf('.');
+        return idx >= 0 ? clean.slice(idx + 1) : '';
+      };
+      const mf = files.find((f) => exts.includes(getExt(f.name)));
+      if (mf) {
+        editBlob = new Blob([await mf.arrayBuffer()], { type: mf.type || 'application/octet-stream' });
+        editModelName = mf.name;
+        document.getElementById('edit-model-filename').textContent = mf.name;
+      }
+      const texFiles = files.filter((f) => /\.(png|jpe?g|webp|bmp|tga)$/i.test(f.name));
+      editTextures = [];
+      for (const f of texFiles) {
+        editTextures.push({ name: f.name, blob: new Blob([await f.arrayBuffer()], { type: f.type || 'image/png' }) });
+      }
     });
     document.getElementById('slot-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('edit-slot-id').value || ('slot-' + Date.now());
       const name = document.getElementById('edit-name').value.trim() || 'Personagem';
-      const ext = (editModelName.split('.').pop() || 'GLB').toUpperCase();
+      const rawExt = ((editModelName || '').split('.').pop() || 'GLB').toLowerCase();
+      const ext = rawExt.toUpperCase();
       const slot = { id, name, type: ext, modelName: editModelName || 'Procedural', hasModel: !!editBlob };
       await idbPut('slots', slot);
-      if (editBlob) await idbPut('models', { id, blob: editBlob });
+      if (editBlob) await idbPut('models', { id, blob: editBlob, fileName: editModelName, ext: rawExt });
       if (editTextures.length) await idbPut('textures', { slotId: id, items: editTextures });
       slots = slots.filter((s) => s.id !== id).concat(slot);
       document.getElementById('slot-modal').classList.add('hidden');

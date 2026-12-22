@@ -2110,13 +2110,31 @@
         grid.appendChild(card);
       }
     }
+    function inferMediaType(item) {
+      if (item?.type === 'image' || item?.type === 'video') return item.type;
+      const mime = (item?.mimeType || item?.blob?.type || '').toLowerCase();
+      if (mime.startsWith('video/')) return 'video';
+      if (mime.startsWith('image/')) return 'image';
+      return /\.(mp4|webm|mov|m4v)$/i.test(item?.fileName || '') ? 'video' : 'image';
+    }
     async function renderOpenFolder(slotId, media, folders) {
       document.getElementById('gallery-folders-view').classList.add('hidden');
       document.getElementById('gallery-folder-view').classList.remove('hidden');
       const info = getFolderInfo(slotId, folders);
       document.getElementById('gallery-folder-title').textContent = info.displayName;
+      const origEl = document.getElementById('gallery-folder-original');
+      const restoreBtn = document.getElementById('btn-gallery-restore-open');
+      if (origEl) {
+        origEl.textContent = 'Original: ' + info.defaultName;
+        origEl.classList.toggle('hidden', !info.hasCustom);
+      }
+      restoreBtn?.classList.toggle('hidden', !info.hasCustom);
       document.querySelectorAll('.gfilter-btn').forEach((b) => b.classList.toggle('active', (b.dataset.gfilter || 'all') === curGFilter));
-      const items = media.filter((m) => m.slotId === slotId && (curGFilter === 'all' || m.type === curGFilter)).sort((a, b) => b.createdAt - a.createdAt);
+      const items = media
+        .filter((m) => m.slotId === slotId)
+        .map((m) => ({ ...m, type: inferMediaType(m) }))
+        .filter((m) => curGFilter === 'all' || m.type === curGFilter)
+        .sort((a, b) => b.createdAt - a.createdAt);
       document.getElementById('gallery-folder-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
       const grid = document.getElementById('gallery-media-grid'); grid.innerHTML = '';
       document.getElementById('gallery-folder-empty').classList.toggle('hidden', items.length > 0);
@@ -2197,6 +2215,25 @@
 
       document.getElementById('btn-open-textures').addEventListener('click', () => openDrawer('drawer-textures'));
       document.getElementById('btn-open-poses').addEventListener('click', () => openDrawer('drawer-poses'));
+      document.getElementById('btn-reset-pose')?.addEventListener('click', () => {
+        activePoseId = 'neutral';
+        poseSource = 'drearnime';
+        animPlaying = true;
+        const sourceSel = document.getElementById('pose-source-select');
+        const clipSel = document.getElementById('anim-clip-select');
+        if (sourceSel) sourceSel.value = 'drearnime';
+        if (clipSel) clipSel.classList.add('hidden');
+        if (activeAction) { activeAction.stop(); activeAction = null; }
+        Object.keys(manual).forEach((k) => { manual[k] = 0; });
+        document.querySelectorAll('.joint-slider').forEach((sl) => {
+          sl.value = 0;
+          const lbl = document.getElementById('jv-' + sl.dataset.joint);
+          if (lbl) lbl.textContent = '0°';
+        });
+        renderPosesGrid();
+        applyPoseToRig('neutral', clock.elapsedTime, 0.016, true);
+        showToast('Pose neutra restaurada!', 'success');
+      });
       document.getElementById('btn-open-anchor').addEventListener('click', () => openDrawer('drawer-anchor'));
       document.getElementById('btn-open-transform').addEventListener('click', () => openDrawer('drawer-transform'));
       document.querySelectorAll('[data-close-drawer]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.closeDrawer).classList.add('hidden')));
@@ -2418,20 +2455,33 @@
         renderGallery();
         showToast('Nome original restaurado!', 'success');
       });
-      document.getElementById('btn-rename-cancel')?.addEventListener('click', () => {
+      const closeRenameModal = () => {
         document.getElementById('gallery-rename-modal')?.classList.add('hidden');
         renameTargetId = null;
+      };
+      document.getElementById('btn-rename-cancel-x')?.addEventListener('click', closeRenameModal);
+      document.getElementById('btn-rename-cancel')?.addEventListener('click', closeRenameModal);
+      document.getElementById('btn-rename-restore-inline')?.addEventListener('click', async () => {
+        if (!renameTargetId) return;
+        const folders = await idbGetAll('folders');
+        const info = getFolderInfo(renameTargetId, folders);
+        const existing = folders.find((x) => x.slotId === renameTargetId) || { slotId: renameTargetId, defaultName: info.defaultName };
+        existing.customName = null;
+        await idbPut('folders', existing);
+        closeRenameModal();
+        renderGallery();
+        showToast('Nome original restaurado!', 'success');
       });
       document.getElementById('btn-rename-save')?.addEventListener('click', async () => {
         if (!renameTargetId) return;
-        const input = document.getElementById('rename-folder-input');
+        const input = document.getElementById('input-rename-folder');
         const newName = (input?.value || '').trim();
         const folders = await idbGetAll('folders');
-        const existing = folders.find((x) => x.slotId === renameTargetId) || { slotId: renameTargetId, defaultName: getFolderInfo(renameTargetId, folders).defaultName };
+        const info = getFolderInfo(renameTargetId, folders);
+        const existing = folders.find((x) => x.slotId === renameTargetId) || { slotId: renameTargetId, defaultName: info.defaultName };
         existing.customName = newName || null;
         await idbPut('folders', existing);
-        document.getElementById('gallery-rename-modal')?.classList.add('hidden');
-        renameTargetId = null;
+        closeRenameModal();
         renderGallery();
         showToast('Pasta renomeada!', 'success');
       });

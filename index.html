@@ -188,6 +188,12 @@
     .bottom-nav-wrap { padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px)); }
     .gallery-thumb { aspect-ratio: 3 / 4; object-fit: cover; }
 
+    /* Camadas dos modais: o de confirmação (130) precisa ficar acima do lightbox da galeria (110).
+       Regras por ID valem mesmo se o Tailwind CDN não carregar. */
+    #gallery-rename-modal { z-index: 100; }
+    #gallery-lightbox { z-index: 110; }
+    #confirm-modal { z-index: 130; }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(242, 131, 182, 0.45); border-radius: 999px; }
   </style>
@@ -933,6 +939,8 @@
     import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
     import { STLLoader } from 'three/addons/loaders/STLLoader.js';
     import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
+
+    const SUPPORTED_MODEL_EXTS = ['glb', 'gltf', 'vrm', 'fbx', 'obj', 'dae', 'stl', 'ply'];
 
     const POSES = [
       { id: 'neutral', name: 'Neutra', icon: '🧍' },
@@ -1810,7 +1818,13 @@
             if (en && (en === base || en.includes(base) || base.includes(en))) return entry.url;
           } return reqUrl;
         });
-        const ext = ((slot.modelName || '').split('.').pop() || slot.type || 'glb').toLowerCase();
+        // Extensão real: 1) extensão do arquivo em slot.modelName, 2) slot.type, 3) fallback 'glb'.
+        // (antes, um nome sem ponto como "Naomi-chan (Procedural)" virava a "extensão" inteira)
+        const nameExt = ((String(slot.modelName || '').match(/\.([a-z0-9]{2,5})$/i) || [])[1] || '').toLowerCase();
+        const typeExt = String(slot.type || '').toLowerCase().replace(/^\./, '');
+        const ext = SUPPORTED_MODEL_EXTS.includes(nameExt) ? nameExt
+          : SUPPORTED_MODEL_EXTS.includes(typeExt) ? typeExt
+          : (nameExt || 'glb');
         try {
           let loaded = null, clips = [];
           if (ext === 'glb' || ext === 'gltf' || ext === 'vrm') {
@@ -1829,6 +1843,7 @@
           else if (ext === 'dae') { loaded = (await new ColladaLoader(manager).loadAsync(url)).scene; }
           else if (ext === 'stl') { const g = await new STLLoader().loadAsync(url); g.computeVertexNormals(); loaded = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd8d2ec })); }
           else if (ext === 'ply') { const g = await new PLYLoader().loadAsync(url); g.computeVertexNormals(); loaded = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: !!g.attributes.color, color: 0xf283b6 })); }
+          else { throw new Error(`Formato .${ext} não suportado`); }
 
           if (loaded) {
             fitModel(loaded); characterWrapper.add(loaded); currentModelObj = loaded;
@@ -2074,11 +2089,24 @@
     }
 
     let curFolderId = null, curGFilter = 'all', galleryUrls = [], renameTargetId = null, lbItem = null, lbUrl = null;
+    // Vídeo ou imagem? Não depende só de item.type: usa o MIME do blob, depois a extensão do nome, e por fim item.type.
+    function isVideoItem(item) {
+      if (!item) return false;
+      const mime = String(item.blob?.type || item.mimeType || '');
+      if (/^video\//i.test(mime)) return true;
+      if (/^image\//i.test(mime)) return false;
+      const name = String(item.fileName || '');
+      if (/\.(webm|mp4|mov)$/i.test(name)) return true;
+      if (/\.(png|jpe?g|webp|gif|avif)$/i.test(name)) return false;
+      return item.type === 'video';
+    }
+    const mediaKind = (item) => (isVideoItem(item) ? 'video' : 'image');
     function clearGUrls() { galleryUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} }); galleryUrls = []; }
     async function updateSettingsGallerySummary() {
       const [media, folders] = await Promise.all([idbGetAll('media'), idbGetAll('folders')]);
       const fSet = new Set([...media.map((m) => m.slotId), ...folders.map((f) => f.slotId)]);
-      document.getElementById('settings-gallery-summary').textContent = `${fSet.size} pastas • ${media.filter((i) => i.type === 'image').length} fotos • ${media.filter((i) => i.type === 'video').length} vídeos`;
+      const vids = media.filter(isVideoItem).length;
+      document.getElementById('settings-gallery-summary').textContent = `${fSet.size} pastas • ${media.length - vids} fotos • ${vids} vídeos`;
     }
     function getFolderInfo(slotId, folders) {
       const f = folders.find((x) => x.slotId === slotId), s = slots.find((x) => x.id === slotId);
@@ -2088,7 +2116,8 @@
     async function renderGallery() {
       clearGUrls();
       const [media, folders] = await Promise.all([idbGetAll('media'), idbGetAll('folders')]);
-      document.getElementById('gallery-total-subtitle').textContent = `${media.filter((m) => m.type === 'image').length} fotos • ${media.filter((m) => m.type === 'video').length} vídeos salvos`;
+      const totalVids = media.filter(isVideoItem).length;
+      document.getElementById('gallery-total-subtitle').textContent = `${media.length - totalVids} fotos • ${totalVids} vídeos salvos`;
       if (curFolderId) { await renderOpenFolder(curFolderId, media, folders); return; }
       document.getElementById('gallery-folders-view').classList.remove('hidden');
       document.getElementById('gallery-folder-view').classList.add('hidden');
@@ -2101,7 +2130,7 @@
         const latest = items[0]; let thumb = '';
         if (latest?.blob) {
           const u = URL.createObjectURL(latest.blob); galleryUrls.push(u);
-          const isVid = latest.type === 'video' || (latest.blob && /^video\//i.test(latest.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(latest.fileName || '');
+          const isVid = isVideoItem(latest);
           thumb = isVid
             ? `<video src="${u}" class="w-full h-full object-cover bg-slate-900" muted playsinline></video><span class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎥</span>`
             : `<img src="${u}" class="w-full h-full object-cover" alt="" />`;
@@ -2118,8 +2147,12 @@
       document.getElementById('gallery-folder-view').classList.remove('hidden');
       const info = getFolderInfo(slotId, folders);
       document.getElementById('gallery-folder-title').textContent = info.displayName;
+      const restoreBtn = document.getElementById('btn-gallery-restore-open'), origEl = document.getElementById('gallery-folder-original');
+      restoreBtn.classList.toggle('hidden', !info.hasCustom);
+      origEl.classList.toggle('hidden', !info.hasCustom);
+      origEl.textContent = 'Original: ' + info.defaultName;
       document.querySelectorAll('.gfilter-btn').forEach((b) => b.classList.toggle('active', (b.dataset.gfilter || 'all') === curGFilter));
-      const items = media.filter((m) => m.slotId === slotId && (curGFilter === 'all' || m.type === curGFilter)).sort((a, b) => b.createdAt - a.createdAt);
+      const items = media.filter((m) => m.slotId === slotId && (curGFilter === 'all' || mediaKind(m) === curGFilter)).sort((a, b) => b.createdAt - a.createdAt);
       document.getElementById('gallery-folder-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
       const grid = document.getElementById('gallery-media-grid'); grid.innerHTML = '';
       document.getElementById('gallery-folder-empty').classList.toggle('hidden', items.length > 0);
@@ -2127,7 +2160,7 @@
         const u = URL.createObjectURL(item.blob); galleryUrls.push(u);
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'relative rounded-2xl overflow-hidden border bg-black/10 gallery-thumb w-full';
-        const isVid = item.type === 'video' || (item.blob && /^video\//i.test(item.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(item.fileName || '');
+        const isVid = isVideoItem(item);
         btn.innerHTML = isVid
           ? `<video src="${u}#t=0.1" class="w-full h-full object-cover bg-slate-900" preload="metadata" muted playsinline></video><span class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎥</span>`
           : `<img src="${u}" class="w-full h-full object-cover" alt="" />`;
@@ -2142,15 +2175,16 @@
       if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} lbUrl = null; } lbItem = null;
     }
     function openLightbox(item) {
-      lbItem = item; if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} }
+      if (!item || !item.blob) return;
+      lbItem = item; if (lbUrl) { try { URL.revokeObjectURL(lbUrl); } catch {} lbUrl = null; }
       lbUrl = URL.createObjectURL(item.blob);
       document.getElementById('lightbox-filename').textContent = item.fileName || 'mídia';
       document.getElementById('lightbox-meta').textContent = new Date(item.createdAt).toLocaleString('pt-BR');
       const modalEl = document.getElementById('gallery-lightbox'), img = document.getElementById('lightbox-img'), vid = document.getElementById('lightbox-video');
       modalEl.style.display = '';
-      const isVid = item.type === 'video' || (item.blob && /^video\//i.test(item.blob.type || '')) || /\.(webm|mp4|mov)$/i.test(item.fileName || '');
-      if (!isVid) { img.src = lbUrl; img.classList.remove('hidden'); vid.classList.add('hidden'); }
-      else { vid.src = lbUrl; vid.classList.remove('hidden'); img.classList.add('hidden'); }
+      const isVid = isVideoItem(item);
+      if (!isVid) { try { vid.pause(); } catch {} vid.removeAttribute('src'); vid.classList.add('hidden'); img.src = lbUrl; img.classList.remove('hidden'); }
+      else { img.removeAttribute('src'); img.classList.add('hidden'); vid.src = lbUrl; vid.classList.remove('hidden'); }
       modalEl.classList.remove('hidden');
     }
     function closeLightbox() { closeMediaModal(document.getElementById('gallery-lightbox'), document.getElementById('lightbox-video'), document.getElementById('lightbox-img')); }
@@ -2247,12 +2281,21 @@
       document.getElementById('btn-record-video').addEventListener('click', () => { if (isRecording) stopRecording(); else startRecording(); });
       document.getElementById('btn-rec-mic').addEventListener('click', (e) => toggleMicCapture(e.currentTarget));
 
+      // ===== Lightbox da Galeria — listeners únicos =====
       document.getElementById('btn-lightbox-close').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); closeLightbox(); });
       document.getElementById('gallery-lightbox').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLightbox(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('gallery-lightbox').classList.contains('hidden')) closeLightbox(); });
-      document.getElementById('btn-lightbox-download').addEventListener('click', async () => { if (lbItem) await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media'); });
-      document.getElementById('btn-lightbox-share').addEventListener('click', async () => { if (lbItem) await saveMediaToDevice(lbItem.blob, lbItem.fileName || 'DreArNime-media'); });
-
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const cm = document.getElementById('confirm-modal');
+        if (!cm.classList.contains('hidden')) { confirmAction = null; cm.classList.add('hidden'); return; }
+        if (!document.getElementById('gallery-lightbox').classList.contains('hidden')) closeLightbox();
+      });
+      const lightboxSave = async () => {
+        if (!lbItem) return;
+        await saveMediaToDevice(lbItem.blob, lbItem.fileName || (isVideoItem(lbItem) ? 'DreArNime-video.webm' : 'DreArNime-foto.png'));
+      };
+      document.getElementById('btn-lightbox-download').addEventListener('click', lightboxSave);
+      document.getElementById('btn-lightbox-share').addEventListener('click', lightboxSave);
       document.getElementById('btn-lightbox-delete').addEventListener('click', () => {
         if (!lbItem) return;
         const target = lbItem;
@@ -2260,11 +2303,12 @@
           await idbDelete('media', target.id);
           closeLightbox();
           await renderGallery();
-          updateSettingsGallerySummary();
+          await updateSettingsGallerySummary();
           showToast('Mídia excluída!', 'success');
         });
       });
 
+      // ===== Pasta da Galeria: excluir / renomear / restaurar — listeners únicos =====
       document.getElementById('btn-gallery-delete-folder').addEventListener('click', () => {
         if (!curFolderId) return;
         const targetFolderId = curFolderId;
@@ -2274,33 +2318,43 @@
           await idbDelete('folders', targetFolderId);
           curFolderId = null;
           await renderGallery();
-          updateSettingsGallerySummary();
+          await updateSettingsGallerySummary();
           showToast('Pasta excluída!', 'success');
         });
       });
-
       document.getElementById('btn-gallery-rename-open').addEventListener('click', async () => {
         if (!curFolderId) return;
         const folders = await idbGetAll('folders');
         openRenameModal(getFolderInfo(curFolderId, folders));
       });
-      document.getElementById('btn-rename-cancel').addEventListener('click', () => document.getElementById('gallery-rename-modal').classList.add('hidden'));
-      document.getElementById('btn-rename-cancel-x').addEventListener('click', () => document.getElementById('gallery-rename-modal').classList.add('hidden'));
+      document.getElementById('btn-gallery-restore-open').addEventListener('click', async () => {
+        if (!curFolderId) return;
+        const existing = await idbGet('folders', curFolderId);
+        if (existing) { existing.customName = null; await idbPut('folders', existing); }
+        await renderGallery();
+        showToast('Nome original restaurado!', 'info');
+      });
+      const closeRenameModal = () => { document.getElementById('gallery-rename-modal').classList.add('hidden'); renameTargetId = null; };
+      document.getElementById('btn-rename-cancel').addEventListener('click', closeRenameModal);
+      document.getElementById('btn-rename-cancel-x').addEventListener('click', closeRenameModal);
       document.getElementById('btn-rename-save').addEventListener('click', async () => {
         if (!renameTargetId) return;
+        const targetId = renameTargetId;
         const val = document.getElementById('input-rename-folder').value.trim();
-        const existing = (await idbGet('folders', renameTargetId)) || { slotId: renameTargetId, defaultName: 'Personagem', customName: null };
+        const folders = await idbGetAll('folders');
+        const existing = folders.find((x) => x.slotId === targetId) || { slotId: targetId, defaultName: getFolderInfo(targetId, folders).defaultName, customName: null };
         existing.customName = val || null;
         await idbPut('folders', existing);
-        document.getElementById('gallery-rename-modal').classList.add('hidden');
+        closeRenameModal();
         await renderGallery();
         showToast('Nome da pasta atualizado!', 'success');
       });
       document.getElementById('btn-rename-restore-inline').addEventListener('click', async () => {
         if (!renameTargetId) return;
-        const existing = await idbGet('folders', renameTargetId);
+        const targetId = renameTargetId;
+        const existing = await idbGet('folders', targetId);
         if (existing) { existing.customName = null; await idbPut('folders', existing); }
-        document.getElementById('gallery-rename-modal').classList.add('hidden');
+        closeRenameModal();
         await renderGallery();
         showToast('Nome restaurado!', 'info');
       });
@@ -2435,99 +2489,26 @@
       document.getElementById('btn-gallery-refresh').addEventListener('click', () => renderGallery());
       document.getElementById('btn-gallery-go-ar').addEventListener('click', () => switchTab('ar'));
 
-      // Filtros da pasta da Galeria (Todas / Fotos / Vídeos)
+      // ===== Filtros da pasta da Galeria (Todas / Fotos / Vídeos) — listener único =====
       document.querySelectorAll('.gfilter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          curGFilter = btn.dataset.gfilter || 'all';
-          document.querySelectorAll('.gfilter-btn').forEach((b) => {
-            b.classList.toggle('active', b.dataset.gfilter === curGFilter);
-          });
+          const f = btn.dataset.gfilter || 'all';
+          curGFilter = ['all', 'image', 'video'].includes(f) ? f : 'all';
+          document.querySelectorAll('.gfilter-btn').forEach((b) => b.classList.toggle('active', (b.dataset.gfilter || 'all') === curGFilter));
           renderGallery();
         });
       });
 
-      // Excluir pasta inteira da Galeria
-      document.getElementById('btn-gallery-delete-folder')?.addEventListener('click', async () => {
-        if (!curFolderId) return;
-        const targetId = curFolderId;
-        askConfirm('Excluir pasta?', 'Isso vai remover todas as fotos e vídeos desta personagem da galeria local.', async () => {
-          const allMedia = await idbGetAll('media');
-          for (const m of allMedia.filter((x) => x.slotId === targetId)) {
-            await idbDelete('media', m.id);
-          }
-          await idbDelete('folders', targetId);
-          curFolderId = null;
-          updateSettingsGallerySummary();
-          renderGallery();
-          showToast('Pasta excluída da galeria!', 'success');
-        });
-      });
-
-      // Renomear pasta da Galeria
-      document.getElementById('btn-gallery-rename-open')?.addEventListener('click', async () => {
-        if (!curFolderId) return;
-        const folders = await idbGetAll('folders');
-        openRenameModal(getFolderInfo(curFolderId, folders));
-      });
-      document.getElementById('btn-gallery-restore-open')?.addEventListener('click', async () => {
-        if (!curFolderId) return;
-        const folders = await idbGetAll('folders');
-        const f = folders.find((x) => x.slotId === curFolderId);
-        if (f) { f.customName = null; await idbPut('folders', f); }
-        renderGallery();
-        showToast('Nome original restaurado!', 'success');
-      });
-      document.getElementById('btn-rename-cancel')?.addEventListener('click', () => {
-        document.getElementById('gallery-rename-modal')?.classList.add('hidden');
-        renameTargetId = null;
-      });
-      document.getElementById('btn-rename-save')?.addEventListener('click', async () => {
-        if (!renameTargetId) return;
-        const input = document.getElementById('rename-folder-input');
-        const newName = (input?.value || '').trim();
-        const folders = await idbGetAll('folders');
-        const existing = folders.find((x) => x.slotId === renameTargetId) || { slotId: renameTargetId, defaultName: getFolderInfo(renameTargetId, folders).defaultName };
-        existing.customName = newName || null;
-        await idbPut('folders', existing);
-        document.getElementById('gallery-rename-modal')?.classList.add('hidden');
-        renameTargetId = null;
-        renderGallery();
-        showToast('Pasta renomeada!', 'success');
-      });
-
-      // Lightbox (Fechar, Excluir, Baixar)
-      document.getElementById('btn-lightbox-close')?.addEventListener('click', () => closeLightbox());
-      document.getElementById('btn-lightbox-delete')?.addEventListener('click', () => {
-        if (!lbItem) return;
-        const itemToDelete = lbItem;
-        askConfirm('Excluir arquivo?', `Remover "${itemToDelete.fileName || 'esta mídia'}" da galeria?`, async () => {
-          await idbDelete('media', itemToDelete.id);
-          closeLightbox();
-          updateSettingsGallerySummary();
-          renderGallery();
-          showToast('Arquivo excluído!', 'success');
-        });
-      });
-      document.getElementById('btn-lightbox-download')?.addEventListener('click', () => {
-        if (!lbItem || !lbUrl) return;
-        const a = document.createElement('a');
-        a.href = lbUrl;
-        a.download = lbItem.fileName || (lbItem.type === 'video' ? 'drearnime-video.webm' : 'drearnime-foto.png');
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      });
-
-      // Configurações: Abrir / Limpar Galeria
-      document.getElementById('btn-settings-open-gallery')?.addEventListener('click', () => switchTab('gallery'));
-      document.getElementById('btn-settings-clear-gallery')?.addEventListener('click', () => {
+      // ===== Ajustes: abrir / limpar Galeria — listeners únicos =====
+      document.getElementById('btn-settings-open-gallery').addEventListener('click', () => switchTab('gallery'));
+      document.getElementById('btn-settings-clear-gallery').addEventListener('click', () => {
         askConfirm('Limpar toda a galeria?', 'Todas as fotos, vídeos e pastas locais serão apagados.', async () => {
           const [allMedia, allFolders] = await Promise.all([idbGetAll('media'), idbGetAll('folders')]);
           for (const m of allMedia) await idbDelete('media', m.id);
           for (const f of allFolders) await idbDelete('folders', f.slotId);
           curFolderId = null;
-          updateSettingsGallerySummary();
-          renderGallery();
+          await renderGallery();
+          await updateSettingsGallerySummary();
           showToast('Galeria limpa!', 'success');
         });
       });

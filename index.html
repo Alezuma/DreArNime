@@ -1337,8 +1337,18 @@
     window.addEventListener('resize', resizeRenderer);
 
     // ==================== WEBXR HIT-TEST COMPLETO ====================
+    let xrEnding = false;
+    async function endWebXRSession() {
+      const session = xrSession;
+      if (!session || xrEnding) return;
+      xrEnding = true;
+      try { await session.end(); }
+      catch (err) { console.warn('Encerramento WebXR:', err); }
+      finally { xrEnding = false; }
+    }
+
     async function startWebXRSession() {
-      if (xrSession) { await xrSession.end(); return; }
+      if (xrSession) { await endWebXRSession(); return; }
       if (!webglReady || !renderer) { showToast('WebGL indisponível para WebXR.', 'error'); return; }
       if (!navigator.xr || typeof navigator.xr.isSessionSupported !== 'function') {
         showToast('WebXR indisponível neste navegador. Use a Câmera AR.', 'info'); return;
@@ -1416,7 +1426,7 @@
         session.addEventListener('end', () => {
           if (xrController) xrController.removeEventListener('select', onSelect);
           if (xrHitTestSource) { try { xrHitTestSource.cancel(); } catch {} xrHitTestSource = null; }
-          xrSession = null; xrLocalSpace = null; xrViewerSpace = null; xrPlaced = false;
+          xrSession = null; xrLocalSpace = null; xrViewerSpace = null; xrPlaced = false; xrEnding = false;
           // Mantém o canvas transparente também depois de sair do WebXR.
           if (renderer) { renderer.setClearColor(0x000000, 0); renderer.setClearAlpha(0); }
           xrReticle.visible = false;
@@ -1962,14 +1972,11 @@
     }
 
     let isRecording = false, recWithMic = false, mediaRecorder = null, recChunks = [], recMicStream = null, recCanvas = null, recCtx = null, recStartAt = 0, recTimerInt = null, recDrawRaf = null, recDisplayStream = null;
-    // WebXR compõe o passthrough da câmera fora do canvas WebGL. Em navegadores que
-    // oferecem captura de tela, usamos getDisplayMedia para capturar a composição final.
+    // Limitação do WebXR no Chrome Android: o passthrough da câmera é composto
+    // pelo navegador e não fica disponível ao canvas nem a getDisplayMedia.
+    // Captura nesta versão é suportada no modo Câmera AR (getUserMedia + canvas).
     async function getXRDisplayStream() {
-      if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('Este navegador não oferece captura de tela. Para capturar, saia do AR Real e use Câmera AR.');
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
-      const track = stream.getVideoTracks()[0];
-      if (!track || track.readyState !== 'live') { stream.getTracks().forEach(t => t.stop()); throw new Error('A captura da tela não foi iniciada.'); }
-      return stream;
+      throw new Error('O Chrome Android não disponibiliza a imagem composta do AR Real para captura. Saia do AR Real e toque no botão de câmera para usar Câmera AR.');
     }
     function waitVideoFrame(video) {
       return new Promise((resolve, reject) => {
@@ -2007,10 +2014,7 @@
       try {
         let tracks = [];
         if (xrSession) {
-          // Captura a composição final do sistema (câmera + WebXR), não apenas o canvas 3D.
-          recDisplayStream = await getXRDisplayStream();
-          tracks.push(...recDisplayStream.getVideoTracks());
-          showToast('Captura de tela autorizada. Verifique se o AR continua visível.', 'info');
+          throw new Error('A gravação direta do AR Real não é exposta pelo Chrome Android. Saia do AR Real e use Câmera AR para gravar personagem + ambiente.');
         } else {
           recCanvas = document.createElement('canvas');
           recCanvas.width = w; recCanvas.height = h;
@@ -2080,10 +2084,6 @@
         };
 
         mediaRecorder.start(250);
-        if (recDisplayStream) {
-          const displayTrack = recDisplayStream.getVideoTracks()[0];
-          displayTrack?.addEventListener('ended', () => { if (isRecording) stopRecording(); }, { once: true });
-        }
         isRecording = true;
         recStartAt = Date.now();
         setRecUI(true);
@@ -2418,7 +2418,7 @@
       });
 
       document.getElementById('btn-bg-camera').addEventListener('click', async () => {
-        if (xrSession) { await xrSession.end(); }
+        if (xrSession) { await endWebXRSession(); }
         try {
           if (arCameraStream) arCameraStream.getTracks().forEach((t) => t.stop());
           arCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arFacingMode }, audio: false });
@@ -2428,7 +2428,7 @@
         } catch { showToast('Câmera indisponível.', 'info'); }
       });
       document.getElementById('btn-bg-char').addEventListener('click', async () => {
-        if (xrSession) { await xrSession.end(); }
+        if (xrSession) { await endWebXRSession(); }
         isCameraBgMode = false;
         if (arCameraStream) { arCameraStream.getTracks().forEach((t) => t.stop()); arCameraStream = null; }
         videoEl.classList.add('hidden'); document.getElementById('btn-flip-cam').classList.add('hidden');
@@ -2444,18 +2444,7 @@
         try {
           let blob = null;
           if (xrSession) {
-            // WebXR passthrough não é acessível pelo canvas. Capturamos a tela final via API do navegador.
-            const screenStream = await getXRDisplayStream();
-            const screenVideo = document.createElement('video');
-            try {
-              screenVideo.muted = true; screenVideo.playsInline = true; screenVideo.srcObject = screenStream;
-              await screenVideo.play(); await waitVideoFrame(screenVideo);
-              const out = document.createElement('canvas'); out.width = screenVideo.videoWidth || w; out.height = screenVideo.videoHeight || h;
-              const ctx = out.getContext('2d', { alpha: false }); ctx.drawImage(screenVideo, 0, 0, out.width, out.height);
-              blob = await new Promise(resolve => out.toBlob(resolve, 'image/jpeg', 0.94));
-            } finally {
-              screenStream.getTracks().forEach(t => t.stop()); screenVideo.pause(); screenVideo.srcObject = null;
-            }
+            throw new Error('O Chrome Android não permite fotografar a composição do AR Real. Saia do AR Real e use Câmera AR para fotografar personagem + ambiente.');
           } else {
             const out = document.createElement('canvas'); out.width = w; out.height = h;
             drawCompositeFrame(out.getContext('2d'), w, h, hideRingOnCapture);
@@ -2553,7 +2542,7 @@
 
       // Botões WebXR Hit-Test
       document.getElementById('btn-webxr-start').addEventListener('click', startWebXRSession);
-      document.getElementById('btn-xr-exit').addEventListener('click', () => { if (xrSession) xrSession.end(); });
+      document.getElementById('btn-xr-exit').addEventListener('click', () => { endWebXRSession(); });
       document.getElementById('btn-xr-reposition').addEventListener('click', () => {
         if (!xrSession) return;
         xrPlaced = false;

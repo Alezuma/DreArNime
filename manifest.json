@@ -1,0 +1,17 @@
+{
+  "background_color": "#fce7e9",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "DreArNime — Dreaming with Animes in Reality.",
+  "orientation": "any",
+  "scope": "/DreArNime/",
+  "short_name": "DreArNime",
+  "start_url": "/DreArNime/",
+  "theme_color": "#24204f",
+  "id": "DreArNime",
+  "description": "Visualizador com modelos 3D de personagens de anime em realidade aumentada com poses e galeria.",
+  "lang": "pt",
+  "categories": [
+    "entertainment"
+  ]
+}

@@ -1103,9 +1103,33 @@
         document.getElementById('dynamic-favicon').href = i192;
         document.getElementById('dynamic-apple-icon').href = i192;
         const manifest = {
-          name: 'DreArNime — Dreaming with Animes in Reality', short_name: 'DreArNime', start_url: './',
-          display: 'standalone', orientation: 'portrait', background_color: '#fff0f7', theme_color: '#221F4B',
-          icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: generateLogoPngDataUrl(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+          id: 'https://alezuma.github.io/DreArNime/',
+          name: 'DreArNime — Dreaming with Animes in Reality',
+          short_name: 'DreArNime',
+          description: 'Visualizador com modelos 3D de personagens de anime em realidade aumentada com poses e galeria.',
+          lang: 'pt-BR',
+          dir: 'ltr',
+          start_url: 'https://alezuma.github.io/DreArNime/',
+          scope: 'https://alezuma.github.io/DreArNime/',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#fff0f7',
+          theme_color: '#221F4B',
+          categories: ['entertainment'],
+          icons: [
+            {
+              src: i192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: generateLogoPngDataUrl(512),
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
         };
         document.getElementById('dynamic-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
       } catch {}

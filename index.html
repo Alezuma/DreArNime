@@ -1338,13 +1338,31 @@
 
     // ==================== WEBXR HIT-TEST COMPLETO ====================
     let xrEnding = false;
+    let xrEndPromise = null;
     async function endWebXRSession() {
       const session = xrSession;
-      if (!session || xrEnding) return;
+      if (!session) return;
+      if (xrEndPromise) return xrEndPromise;
       xrEnding = true;
-      try { await session.end(); }
-      catch (err) { console.warn('Encerramento WebXR:', err); }
-      finally { xrEnding = false; }
+      const exitButton = document.getElementById('btn-xr-exit');
+      if (exitButton) { exitButton.disabled = true; exitButton.textContent = 'Encerrando…'; }
+      // Deixa o encerramento ser concluído pelo evento 'end' do próprio WebXR.
+      // Não tenta desmontar o renderer nem cancelar a sessão em paralelo.
+      xrEndPromise = (async () => {
+        try {
+          await session.end();
+        } catch (err) {
+          console.warn('Encerramento WebXR:', err);
+          showToast('O navegador não confirmou o encerramento do AR. Tente sair novamente.', 'error');
+        } finally {
+          // O evento 'end' normalmente faz a limpeza. Este bloco só libera
+          // o controle do botão; não força uma segunda finalização da sessão.
+          xrEndPromise = null;
+          if (exitButton) { exitButton.disabled = false; exitButton.textContent = 'Sair AR'; }
+          if (!xrSession) xrEnding = false;
+        }
+      })();
+      return xrEndPromise;
     }
 
     async function startWebXRSession() {
@@ -1424,22 +1442,30 @@
         document.getElementById('webxr-status-text').textContent = 'AR Real ativo — toque para sair';
 
         session.addEventListener('end', () => {
-          if (xrController) xrController.removeEventListener('select', onSelect);
-          if (xrHitTestSource) { try { xrHitTestSource.cancel(); } catch {} xrHitTestSource = null; }
+          // O callback de 'end' deve ser curto: a limpeza visual mais pesada
+          // fica para o próximo frame, evitando trabalho síncrono no callback XR.
+          try { if (xrController) xrController.removeEventListener('select', onSelect); } catch (err) { console.warn(err); }
+          try { if (xrHitTestSource) xrHitTestSource.cancel(); } catch (err) { console.warn(err); }
+          xrHitTestSource = null;
           xrSession = null; xrLocalSpace = null; xrViewerSpace = null; xrPlaced = false; xrEnding = false;
-          // Mantém o canvas transparente também depois de sair do WebXR.
-          if (renderer) { renderer.setClearColor(0x000000, 0); renderer.setClearAlpha(0); }
-          xrReticle.visible = false;
-          characterRoot.visible = true;
-          shadowRingGroup.visible = showAnchorRing;
-          document.getElementById('anime-default-bg').style.opacity = '';
-          document.getElementById('xr-active-banner').classList.add('hidden');
-          document.getElementById('webxr-status-text').textContent = 'Suporte ARCore disponível ✓';
-          if (controls) controls.enabled = !anchorLocked;
-          const activeSlot = slots.find((s) => s.id === activeSlotId);
-          applyTransformUI(activeSlot?.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 });
-          showToast('Sessão WebXR encerrada.', 'info');
-        });
+          xrEndPromise = null;
+          requestAnimationFrame(() => {
+            try {
+              if (renderer) { renderer.setClearColor(0x000000, 0); renderer.setClearAlpha(0); }
+              if (xrReticle) xrReticle.visible = false;
+              if (characterRoot) characterRoot.visible = true;
+              if (shadowRingGroup) shadowRingGroup.visible = showAnchorRing;
+              const bg = document.getElementById('anime-default-bg'); if (bg) bg.style.opacity = '';
+              const banner = document.getElementById('xr-active-banner'); if (banner) banner.classList.add('hidden');
+              const status = document.getElementById('webxr-status-text'); if (status) status.textContent = 'Suporte ARCore disponível ✓';
+              const btn = document.getElementById('btn-xr-exit'); if (btn) { btn.disabled = false; btn.textContent = 'Sair AR'; }
+              if (controls) controls.enabled = !anchorLocked;
+              const activeSlot = slots.find((s) => s.id === activeSlotId);
+              applyTransformUI(activeSlot?.transform || { scale: 1, px: 0, py: 0, pz: 0, ry: 0 });
+            } catch (err) { console.warn('Restauração após WebXR:', err); }
+            showToast('Sessão WebXR encerrada.', 'info');
+          });
+        }, { once: true });
       } catch (err) {
         console.error('Erro WebXR:', err);
         showToast('Erro ao iniciar WebXR AR: ' + (err?.message || err), 'error');
@@ -2542,7 +2568,7 @@
 
       // Botões WebXR Hit-Test
       document.getElementById('btn-webxr-start').addEventListener('click', startWebXRSession);
-      document.getElementById('btn-xr-exit').addEventListener('click', () => { endWebXRSession(); });
+      document.getElementById('btn-xr-exit').addEventListener('click', () => { endWebXRSession().catch((err) => console.error('Saída do AR Real:', err)); });
       document.getElementById('btn-xr-reposition').addEventListener('click', () => {
         if (!xrSession) return;
         xrPlaced = false;

@@ -657,6 +657,41 @@
             <button id="btn-open-browser-settings" class="btn-primary rounded-2xl px-4 py-2 text-xs font-bold">Navegador</button>
           </div>
 
+          <div class="card-solid rounded-3xl p-4 space-y-3">
+            <div>
+              <div class="text-sm font-bold">⚡ Desempenho</div>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">Escolha a qualidade que combina com seu aparelho. O modo Padrão mantém a experiência original, com limite de resolução para se adaptar a diferentes telas.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="performance-options">
+              <button type="button" data-performance="standard" class="btn-soft rounded-xl px-3 py-3 text-xs font-bold">⭐ Padrão</button>
+              <button type="button" data-performance="eco" class="btn-soft rounded-xl px-3 py-3 text-xs font-bold">🔋 Economia</button>
+              <button type="button" data-performance="balanced" class="btn-soft rounded-xl px-3 py-3 text-xs font-bold">⚖️ Equilibrado</button>
+              <button type="button" data-performance="max" class="btn-soft rounded-xl px-3 py-3 text-xs font-bold">✨ Máximo</button>
+              <button type="button" data-performance="auto" class="btn-soft rounded-xl px-3 py-3 text-xs font-bold">🤖 Automático</button>
+              <button type="button" data-performance="custom" class="btn-soft rounded-xl px-3 py-3 text-xs font-bold">🎛️ Personalizado</button>
+            </div>
+            <div id="custom-quality-wrap" class="hidden space-y-1">
+              <label for="custom-quality" class="text-xs font-bold">Qualidade de renderização</label>
+              <select id="custom-quality" class="btn-soft w-full rounded-xl px-3 py-2 text-xs">
+                <option value="0.75">Baixa — mais leve</option>
+                <option value="1">Média</option>
+                <option value="1.25" selected>Alta</option>
+                <option value="1.5">Muito alta</option>
+                <option value="2">Máxima</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold">🎞️ Limite de FPS</div>
+              <div class="grid grid-cols-3 gap-2" id="fps-options">
+                <button type="button" data-fps="30" class="btn-soft rounded-xl px-2 py-3 text-xs font-bold">30 FPS</button>
+                <button type="button" data-fps="60" class="btn-soft rounded-xl px-2 py-3 text-xs font-bold">60 FPS</button>
+                <button type="button" data-fps="auto" class="btn-soft rounded-xl px-2 py-3 text-xs font-bold">Automático</button>
+              </div>
+            </div>
+            <div id="performance-status" class="text-[11px]" style="color: var(--text-muted);" aria-live="polite">Perfil atual: Padrão • FPS: Automático.</div>
+            <p class="text-[10px]" style="color: var(--text-muted);">O limite é uma meta, não uma garantia: o aparelho pode entregar menos FPS. No AR Real, a taxa é controlada pelo navegador/ARCore para preservar a sessão.</p>
+          </div>
+
           <div class="card-solid rounded-3xl p-4 flex items-center justify-between gap-3">
             <div>
               <div class="text-sm font-bold">Aparência</div>
@@ -1271,6 +1306,106 @@
     const raycaster = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pointerNDC = new THREE.Vector2(), hitPoint = new THREE.Vector3();
     const canvas = document.getElementById('three-canvas');
 
+    // Perfis locais: não dependem de serviços ou conexão com a internet.
+    const PERFORMANCE_KEY = 'drearnime-performance-profile';
+    const FPS_KEY = 'drearnime-fps-limit';
+    const CUSTOM_QUALITY_KEY = 'drearnime-custom-quality';
+    const PERFORMANCE_PROFILES = {
+      standard: { label: 'Padrão', ratio: 1.15 },
+      eco: { label: 'Economia', ratio: 0.85 },
+      balanced: { label: 'Equilibrado', ratio: 1.0 },
+      max: { label: 'Máximo', ratio: 1.75 }
+    };
+    let performanceMode = 'standard';
+    let fpsLimit = 'auto';
+    let customQuality = 1.25;
+    let lastRenderAt = 0;
+    let autoPerfFrames = 0, autoPerfLastSample = 0, autoPerfLevel = 1, autoPerfSlowSamples = 0, autoPerfFastSamples = 0;
+    function getPerformanceMode() {
+      try {
+        const v = localStorage.getItem(PERFORMANCE_KEY);
+        if (v === 'balanced' && !localStorage.getItem('drearnime-performance-profile-v2')) return 'standard';
+        return ['standard','eco','balanced','max','auto','custom'].includes(v) ? v : 'standard';
+      } catch { return 'standard'; }
+    }
+    function getFpsLimit() {
+      try { const v = localStorage.getItem(FPS_KEY); return ['30','60','auto'].includes(v) ? v : 'auto'; } catch { return 'auto'; }
+    }
+    function profileRatio() {
+      if (performanceMode === 'auto') return [0.85, 1.0, 1.35][autoPerfLevel] || 1.0;
+      if (performanceMode === 'custom') return customQuality;
+      return (PERFORMANCE_PROFILES[performanceMode] || PERFORMANCE_PROFILES.standard).ratio;
+    }
+    function applyPerformanceProfile(mode, announce = false) {
+      if (!['standard','eco','balanced','max','auto','custom'].includes(mode)) mode = 'standard';
+      performanceMode = mode;
+      try {
+        localStorage.setItem(PERFORMANCE_KEY, mode);
+        localStorage.setItem('drearnime-performance-profile-v2', '1');
+      } catch {}
+      if (renderer && !xrSession) {
+        const deviceRatio = Math.min(window.devicePixelRatio || 1, 2);
+        renderer.setPixelRatio(Math.min(deviceRatio, profileRatio()));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      }
+      document.querySelectorAll('[data-performance]').forEach((b) => {
+        const selected = b.dataset.performance === mode;
+        b.style.outline = selected ? '2px solid var(--brand)' : 'none';
+        b.style.background = selected ? 'var(--card-solid)' : '';
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      const customWrap = document.getElementById('custom-quality-wrap');
+      if (customWrap) customWrap.classList.toggle('hidden', mode !== 'custom');
+      const status = document.getElementById('performance-status');
+      const label = mode === 'auto' ? `Automático (${['Economia','Equilibrada','Alta'][autoPerfLevel]})` : (PERFORMANCE_PROFILES[mode]?.label || 'Personalizado');
+      if (status) status.textContent = `Perfil atual: ${label} • FPS: ${fpsLimit === 'auto' ? 'Automático' : fpsLimit}.`;
+      if (announce) showToast(`Desempenho: ${label}`, 'info');
+    }
+    function applyFpsLimit(value, announce = false) {
+      fpsLimit = ['30','60','auto'].includes(value) ? value : 'auto';
+      try { localStorage.setItem(FPS_KEY, fpsLimit); } catch {}
+      document.querySelectorAll('[data-fps]').forEach((b) => {
+        const selected = b.dataset.fps === fpsLimit;
+        b.style.outline = selected ? '2px solid var(--brand)' : 'none';
+        b.style.background = selected ? 'var(--card-solid)' : '';
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      applyPerformanceProfile(performanceMode);
+      if (announce) showToast(`Limite de FPS: ${fpsLimit === 'auto' ? 'Automático' : fpsLimit}`, 'info');
+    }
+    function setCustomQuality(value) {
+      const n = Number(value);
+      customQuality = [0.75,1,1.25,1.5,2].includes(n) ? n : 1.25;
+      try { localStorage.setItem(CUSTOM_QUALITY_KEY, String(customQuality)); } catch {}
+      if (performanceMode === 'custom') applyPerformanceProfile('custom');
+    }
+    function sampleAutomaticPerformance(timestamp) {
+      if (performanceMode !== 'auto' || xrSession || !timestamp) return;
+      autoPerfFrames++;
+      if (!autoPerfLastSample) { autoPerfLastSample = timestamp; return; }
+      const elapsed = timestamp - autoPerfLastSample;
+      if (elapsed < 2500) return;
+      const fps = autoPerfFrames * 1000 / elapsed;
+      autoPerfFrames = 0; autoPerfLastSample = timestamp;
+      if (fps < 25) { autoPerfSlowSamples++; autoPerfFastSamples = 0; }
+      else if (fps > 48) { autoPerfFastSamples++; autoPerfSlowSamples = 0; }
+      else { autoPerfSlowSamples = Math.max(0, autoPerfSlowSamples - 1); autoPerfFastSamples = 0; }
+      let changed = false;
+      if (autoPerfSlowSamples >= 2 && autoPerfLevel > 0) { autoPerfLevel--; autoPerfSlowSamples = 0; changed = true; }
+      if (autoPerfFastSamples >= 5 && autoPerfLevel < 2) { autoPerfLevel++; autoPerfFastSamples = 0; changed = true; }
+      if (changed) applyPerformanceProfile('auto');
+    }
+    function shouldRenderFrame(timestamp, frame) {
+      // Em WebXR, o ritmo é gerenciado pelo navegador/ARCore; não descartamos frames da sessão.
+      if (frame || xrSession || fpsLimit === 'auto') return true;
+      const target = Number(fpsLimit);
+      if (!target || target <= 0) return true;
+      const interval = 1000 / target;
+      if (timestamp - lastRenderAt + 0.5 < interval) return false;
+      lastRenderAt = timestamp;
+      return true;
+    }
+
     function initThreeStage() {
       try {
         // O WebXR AR precisa de framebuffer transparente para o passthrough
@@ -1282,7 +1417,7 @@
           antialias: true,
           preserveDrawingBuffer: true
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profileRatio()));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.setClearColor(0x000000, 0);
         renderer.setClearAlpha(0);
@@ -2427,6 +2562,12 @@
     function bindUIEvents() {
       document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
       document.getElementById('btn-theme-settings').addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
+      document.querySelectorAll('[data-performance]').forEach((b) => b.addEventListener('click', () => {
+        autoPerfLevel = 1; autoPerfFrames = 0; autoPerfLastSample = 0; autoPerfSlowSamples = 0; autoPerfFastSamples = 0;
+        applyPerformanceProfile(b.dataset.performance, true);
+      }));
+      document.querySelectorAll('[data-fps]').forEach((b) => b.addEventListener('click', () => applyFpsLimit(b.dataset.fps, true)));
+      document.getElementById('custom-quality').addEventListener('change', (e) => setCustomQuality(e.target.value));
       document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
       document.getElementById('btn-open-textures').addEventListener('click', () => openDrawer('drawer-textures'));
@@ -3030,9 +3171,16 @@
       try { slots = await migrateSlotsSafely(); } catch { slots = [createNaomiSlot()]; }
       updateSettingsGallerySummary(); setSplash(72, 'Preparando palco 3D...');
 
+      performanceMode = getPerformanceMode();
+      fpsLimit = getFpsLimit();
+      try { const savedQuality = Number(localStorage.getItem(CUSTOM_QUALITY_KEY)); if ([0.75,1,1.25,1.5,2].includes(savedQuality)) customQuality = savedQuality; } catch {}
+      document.getElementById('custom-quality').value = String(customQuality);
       initThreeStage();
+      applyPerformanceProfile(performanceMode);
+      applyFpsLimit(fpsLimit);
       if (webglReady && renderer && scene && camera) {
         renderer.setAnimationLoop((timestamp, frame) => {
+          sampleAutomaticPerformance(timestamp);
           const dt = Math.min(clock.getDelta(), 0.05);
 
           if (frame && xrSession && xrHitTestSource && xrLocalSpace) {
@@ -3066,7 +3214,7 @@
           document.getElementById('radar-arrow').style.transform = `rotate(${deg}deg)`;
           document.getElementById('radar-deg').textContent = `${deg}°`;
           document.getElementById('radar-label').textContent = Math.abs(deg) > 135 ? 'De Costas' : deg >= 45 ? 'Lado D' : deg <= -45 ? 'Lado E' : 'De Frente';
-          renderer.render(scene, camera);
+          if (shouldRenderFrame(timestamp, frame)) renderer.render(scene, camera);
           if (isRecording && recCtx && recCanvas) drawCompositeFrame(recCtx, recCanvas.width, recCanvas.height, hideRingOnCapture);
         });
       }

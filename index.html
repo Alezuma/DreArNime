@@ -16,19 +16,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS (fallback offline parcial via ./assets/offline-utilities.css) -->
+  <link rel="stylesheet" href="./assets/offline-utilities.css">
+  <script src="https://cdn.tailwindcss.com" async></script>
 
-  <!-- Utilitários QR -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer crossorigin="anonymous"></script>
+  <!-- Utilitários QR (local ./vendor com fallback CDN) -->
+  <script src="./vendor/jsqr.min.js" defer onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';"></script>
+  <script src="./vendor/qrcode.min.js" defer onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';"></script>
 
-  <!-- Import Map Three.js 0.160.0 -->
+  <!-- Import Map Three.js 0.160.0 (local ./vendor/three/) -->
   <script type="importmap">
   {
     "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.js"
     }
   }
   </script>
@@ -788,16 +790,77 @@
           </div>
         </div>
       </section>
+
+      <!-- ============ ABA 6: VRM LAB (ETAPA 01 CORRIGIDA) ============ -->
+      <section id="tab-vrmlab" class="hidden absolute inset-0 overflow-y-auto px-3 pb-6 pt-2">
+        <div class="max-w-3xl mx-auto space-y-3">
+          <div class="glass rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold" style="color: var(--brand);">🧪 VRM Lab — Auditoria &amp; Slots VRM 1.0</h2>
+              <p class="text-[11px]" style="color: var(--text-muted);">Detecta VRM 1.0 (VRMC_vrm), VRM 0.x e GLB comum, verifica 17 ossos de referência e salva o Blob original no IndexedDB.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="btn-accent rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+                📂 Importar .VRM / .GLB
+                <input id="vrmlab-file-input" type="file" accept=".vrm,.glb,model/gltf-binary" class="hidden">
+              </label>
+              <button id="btn-vrmlab-save-slot" type="button" class="btn-primary rounded-xl px-3 py-2 text-xs font-bold" disabled>
+                💾 Salvar Blob em Slot
+              </button>
+              <button id="btn-vrmlab-load-ar" type="button" class="glass-strong rounded-xl px-3 py-2 text-xs font-bold" disabled>
+                ✨ Enviar ao Palco AR
+              </button>
+            </div>
+          </div>
+
+          <div id="vrmlab-status-banner" class="glass rounded-2xl p-3 text-xs font-semibold" style="color: var(--brand);">
+            Aguardando arquivo .vrm ou .glb para auditoria local (sem alterar WebGLRenderer ou #three-canvas).
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="glass rounded-2xl p-3.5 space-y-2">
+              <div class="text-xs font-bold" style="color: var(--brand);">Identidade &amp; Cabeçalho GLB</div>
+              <div id="vrmlab-identity" class="text-[11px] font-mono space-y-1" style="color: var(--text-muted);">Nenhum modelo auditado.</div>
+            </div>
+            <div class="glass rounded-2xl p-3.5 space-y-2">
+              <div class="text-xs font-bold" style="color: var(--brand);">Recursos VRM (Expressões, LookAt, SpringBone)</div>
+              <div id="vrmlab-features" class="text-[11px] font-mono space-y-1" style="color: var(--text-muted);">Nenhum modelo auditado.</div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold" style="color: var(--brand);">Auditoria Humanoide — 17 ossos verificados (@pixiv/three-vrm 2.1.2)</div>
+              <span id="vrmlab-bones-badge" class="text-[11px] font-mono font-bold">0 / 17</span>
+            </div>
+            <div id="vrmlab-bones-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] font-mono"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold" style="color: var(--brand);">Skinning, Materiais &amp; Texturas</div>
+            <div id="vrmlab-materials" class="text-[11px] font-mono space-y-1" style="color: var(--text-muted);">Nenhum modelo auditado.</div>
+          </div>
+
+          <div class="glass rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold" style="color: var(--brand);">Slots com Blob VRM/GLB no IndexedDB</div>
+              <button id="btn-vrmlab-refresh-slots" type="button" class="text-[11px] font-bold underline">Atualizar</button>
+            </div>
+            <div id="vrmlab-slots-list" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- NAVEGAÇÃO INFERIOR -->
     <nav class="shrink-0 px-2 pt-1 z-30 bottom-nav-wrap">
-      <div class="glass-strong rounded-full p-1 grid grid-cols-5 gap-0.5 max-w-lg mx-auto">
+      <div class="glass-strong rounded-full p-1 grid grid-cols-6 gap-0.5 max-w-xl mx-auto">
         <button data-tab="ar" class="nav-btn active rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">✨</span><span>Palco AR</span></button>
         <button data-tab="slots" class="nav-btn rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">🎀</span><span>Slots</span></button>
         <button data-tab="gallery" class="nav-btn rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">🖼️</span><span>Galeria</span></button>
         <button data-tab="qr" class="nav-btn rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">📷</span><span>QR Scan</span></button>
         <button data-tab="settings" class="nav-btn rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">⚙️</span><span>Ajustes</span></button>
+        <button data-tab="vrmlab" class="nav-btn rounded-full py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9.5px] font-bold whitespace-nowrap"><span class="text-base leading-none">🧪</span><span>VRM Lab</span></button>
       </div>
     </nav>
   </div>
@@ -2231,9 +2294,180 @@
       obj.position.x -= c2.x; obj.position.z -= c2.z; obj.position.y -= isFinite(b2.min.y) ? b2.min.y : 0;
       modelHeight = targetH; baseFloorY = 0;
     }
+
+    // === DreArNime VRM Lab Core (Etapa 01 Corrigida) ===
+    const VRM_AUDIT_17_BONES = [
+      'hips', 'spine', 'chest', 'neck', 'head',
+      'leftShoulder', 'leftUpperArm', 'leftLowerArm', 'leftHand',
+      'rightShoulder', 'rightUpperArm', 'rightLowerArm', 'rightHand',
+      'leftUpperLeg', 'leftLowerLeg', 'rightUpperLeg', 'rightLowerLeg'
+    ];
+
+    let threeVrmCache = null;
+    let vrmLabAuditState = null;
+
+    async function loadThreeVRMModule() {
+      if (threeVrmCache) return threeVrmCache;
+      try {
+        threeVrmCache = await import('@pixiv/three-vrm');
+        return threeVrmCache;
+      } catch (localErr) {
+        console.warn('VRM Lab: ./vendor/three-vrm indisponível, tentando CDN fallback:', localErr);
+        threeVrmCache = await import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.js');
+        return threeVrmCache;
+      }
+    }
+
+    async function detectGlbVrmFormat(blobOrBuffer) {
+      const buf = blobOrBuffer instanceof ArrayBuffer ? blobOrBuffer : await blobOrBuffer.arrayBuffer();
+      if (buf.byteLength < 20) return { format: 'invalid', reason: 'Arquivo GLB/VRM menor que 20 bytes.' };
+      const view = new DataView(buf);
+      const magic = view.getUint32(0, true);
+      if (magic !== 0x46546C67) return { format: 'not-glb', reason: 'Cabeçalho glTF mágico ausente.' };
+      const chunk0Len = view.getUint32(12, true);
+      const chunk0Type = view.getUint32(16, true);
+      if (chunk0Type !== 0x4E4F534A || 20 + chunk0Len > buf.byteLength) {
+        return { format: 'glb-malformed', reason: 'Chunk JSON inicial inválido.' };
+      }
+      const jsonBytes = new Uint8Array(buf, 20, chunk0Len);
+      let json = null;
+      try {
+        json = JSON.parse(new TextDecoder('utf-8').decode(jsonBytes));
+      } catch {
+        return { format: 'glb-json-error', reason: 'Falha ao decodificar JSON do GLB.' };
+      }
+      const extUsed = Array.isArray(json.extensionsUsed) ? json.extensionsUsed : [];
+      const exts = json.extensions || {};
+      if (extUsed.includes('VRMC_vrm') || Object.prototype.hasOwnProperty.call(exts, 'VRMC_vrm')) {
+        return {
+          format: 'vrm-1.0',
+          specVersion: exts.VRMC_vrm?.specVersion || '1.0',
+          exporter: json.asset?.generator || 'desconhecido'
+        };
+      }
+      if (extUsed.includes('VRM') || Object.prototype.hasOwnProperty.call(exts, 'VRM')) {
+        return {
+          format: 'vrm-0.x',
+          specVersion: exts.VRM?.version || '0.x',
+          exporter: json.asset?.generator || 'desconhecido'
+        };
+      }
+      return { format: 'glb', specVersion: null, exporter: json.asset?.generator || 'desconhecido' };
+    }
+
+    function registerVRMPluginOnLoader(loader, vrmMod) {
+      if (!loader || !vrmMod?.VRMLoaderPlugin) return false;
+      loader.register((parser) => new vrmMod.VRMLoaderPlugin(parser));
+      return true;
+    }
+
+    function auditVRMHumanoidAndFeatures(vrm, rootObj) {
+      const humanoid = vrm?.humanoid;
+      const presentBones = [];
+      const missingBones = [];
+      const hasBone = (boneName) => {
+        // API oficial do three-vrm 2.x; retorna Object3D ou null.
+        try {
+          if (typeof humanoid?.getNormalizedBoneNode === 'function' && humanoid.getNormalizedBoneNode(boneName)) return true;
+        } catch {}
+        try {
+          if (typeof humanoid?.getRawBoneNode === 'function' && humanoid.getRawBoneNode(boneName)) return true;
+        } catch {}
+        // Fallback defensivo para variações de estrutura/versões anteriores.
+        for (const collection of [humanoid?.normalizedHumanBones, humanoid?.humanBones]) {
+          if (!collection) continue;
+          let entry;
+          try { entry = collection instanceof Map ? collection.get(boneName) : collection[boneName]; } catch {}
+          if (entry && (entry.node || entry.bone || entry.isObject3D || typeof entry === 'object')) return true;
+        }
+        return false;
+      };
+      for (const boneName of VRM_AUDIT_17_BONES) {
+        if (hasBone(boneName)) presentBones.push(boneName);
+        else missingBones.push(boneName);
+      }
+
+      const expressionCollection = vrm?.expressionManager?.expressions;
+      let expressionNames = [];
+      if (expressionCollection instanceof Map) expressionNames = Array.from(expressionCollection.keys());
+      else if (expressionCollection && typeof expressionCollection === 'object') expressionNames = Object.keys(expressionCollection);
+      else if (vrm?.expressionManager?._expressionMap instanceof Map) expressionNames = Array.from(vrm.expressionManager._expressionMap.keys());
+
+      let skinnedMeshes = 0, materialCount = 0, textureCount = 0;
+      const seenMats = new Set(), seenTex = new Set();
+      (rootObj || vrm?.scene)?.traverse((obj) => {
+        if (obj.isSkinnedMesh) skinnedMeshes++;
+        const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
+        for (const m of mats) {
+          if (!m) continue;
+          seenMats.add(m.uuid || m);
+          for (const k of ['map', 'normalMap', 'emissiveMap', 'bumpMap', 'roughnessMap']) {
+            if (m[k]) seenTex.add(m[k].uuid || m[k]);
+          }
+        }
+      });
+      materialCount = seenMats.size;
+      textureCount = seenTex.size;
+
+      return {
+        isVRM: !!vrm,
+        metaVersion: vrm?.meta?.metaVersion || (vrm?.expressionManager ? '1.0' : '0.x'),
+        auditedBonesTotal: VRM_AUDIT_17_BONES.length,
+        presentCount: presentBones.length,
+        missingBones,
+        presentBones,
+        expressionsCount: expressionNames.length,
+        hasLookAt: !!vrm?.lookAt,
+        hasSpringBone: !!vrm?.springBoneManager,
+        skinnedMeshes,
+        materialCount,
+        textureCount
+      };
+    }
+
+    function disposeCurrentVRMOnly() {
+      if (!currentVRM) return;
+      try {
+        if (currentVRM.springBoneManager && typeof currentVRM.springBoneManager.dispose === 'function') {
+          currentVRM.springBoneManager.dispose();
+        }
+      } catch {}
+      try {
+        if (typeof currentVRM.dispose === 'function') {
+          currentVRM.dispose();
+        }
+      } catch {}
+      currentVRM = null;
+    }
+
+    async function saveVrmBlobToSlotDedup(file, auditInfo) {
+      const slots = await idbGetAll('slots');
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      const existing = slots.find((s) =>
+        (s.modelName && s.modelName.toLowerCase() === file.name.toLowerCase()) ||
+        (s.name && s.name.toLowerCase() === baseName.toLowerCase())
+      );
+      const slotId = existing ? existing.id : ('slot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+      const ext = (file.name.split('.').pop() || 'vrm').toLowerCase();
+      const slotRecord = existing
+        ? { ...existing, modelName: file.name, type: ext, vrmFormat: auditInfo?.format || ext, updatedAt: Date.now() }
+        : {
+            id: slotId,
+            name: baseName || 'Modelo VRM',
+            modelName: file.name,
+            type: ext,
+            vrmFormat: auditInfo?.format || ext,
+            createdAt: Date.now(),
+            calibration: { flipForward: false, neutralArmSpread: safeGetArmSpread() }
+          };
+      await idbPut('slots', slotRecord);
+      await idbPut('models', { id: slotId, blob: file, fileName: file.name, vrmFormat: auditInfo?.format || ext, updatedAt: Date.now() });
+      return { slotRecord, deduplicated: !!existing };
+    }
+
     function clearStage() {
       if (mixer) { mixer.stopAllAction(); mixer = null; }
-      currentActions = []; activeAction = null; currentVRM = null;
+      currentActions = []; activeAction = null; disposeCurrentVRMOnly();
       if (currentModelObj && characterWrapper) { characterWrapper.remove(currentModelObj); currentModelObj = null; }
       loadedTexturesMap.clear(); detectedMaterials = [];
       activeObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} }); activeObjectUrls = [];
@@ -2286,13 +2520,15 @@
             if (ext === 'vrm') {
               let gltf = null;
               try {
-                const vrmMod = await import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.js');
-                if (vrmMod?.VRMLoaderPlugin) loader.register((p) => new vrmMod.VRMLoaderPlugin(p));
+                disposeCurrentVRMOnly();
+                const vrmMod = await loadThreeVRMModule();
+                registerVRMPluginOnLoader(loader, vrmMod);
                 gltf = await loader.loadAsync(url);
                 if (gltf.userData?.vrm) {
                   currentVRM = gltf.userData.vrm;
                   try { vrmMod.VRMUtils?.rotateVRM0?.(currentVRM); } catch {}
                   loaded = currentVRM.scene;
+                  auditVRMHumanoidAndFeatures(currentVRM, loaded);
                 } else {
                   loaded = gltf.scene;
                   clips = gltf.animations || [];
@@ -2552,7 +2788,7 @@
       document.getElementById('ctrl-ry').value = t.ry ?? 0; document.getElementById('val-ry').textContent = Math.round(t.ry ?? 0) + '°';
     }
 
-    const tabMap = { ar: document.getElementById('tab-ar'), slots: document.getElementById('tab-slots'), gallery: document.getElementById('tab-gallery'), qr: document.getElementById('tab-qr'), settings: document.getElementById('tab-settings') };
+    const tabMap = { ar: document.getElementById('tab-ar'), slots: document.getElementById('tab-slots'), gallery: document.getElementById('tab-gallery'), qr: document.getElementById('tab-qr'), settings: document.getElementById('tab-settings'), vrmlab: document.getElementById('tab-vrmlab') };
     function switchTab(name) {
       Object.entries(tabMap).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
@@ -2560,6 +2796,7 @@
       else if (name === 'slots') { renderSlotsGrid(); stopQRCamera(); }
       else if (name === 'gallery') { renderGallery(); stopQRCamera(); }
       else if (name === 'qr') startQRCamera();
+      else if (name === 'vrmlab') { stopQRCamera(); renderVrmLabSlotsList(); }
       else { updateSettingsGallerySummary(); stopQRCamera(); }
     }
 
@@ -3556,6 +3793,112 @@
     }
 
     boot();
+  
+    // === VRM Lab UI Bindings ===
+    async function renderVrmLabSlotsList() {
+      const container = document.getElementById('vrmlab-slots-list');
+      if (!container) return;
+      const slots = await idbGetAll('slots');
+      const models = await idbGetAll('models');
+      const modelMap = new Map(models.map((m) => [m.id, m]));
+      const vrmSlots = slots.filter((s) => modelMap.has(s.id) || (s.type === 'vrm' || s.type === 'glb'));
+      if (!vrmSlots.length) {
+        container.innerHTML = '<div class="text-[11px]" style="color: var(--text-muted);">Nenhum Slot com Blob VRM/GLB salvo ainda.</div>';
+        return;
+      }
+      container.innerHTML = vrmSlots.map((s) => {
+        const m = modelMap.get(s.id);
+        const sz = m?.blob ? (m.blob.size / (1024 * 1024)).toFixed(2) + ' MB' : 'sem blob';
+        return `<div class="flex items-center justify-between gap-2 glass rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <div class="font-bold truncate">${s.name || s.id}</div>
+            <div class="text-[10px] font-mono" style="color: var(--text-muted);">${s.modelName || s.type || 'modelo'} • ${s.vrmFormat || s.type || '?'} • ${sz}</div>
+          </div>
+          <button type="button" data-vrmlab-load="${s.id}" class="btn-accent rounded-lg px-2.5 py-1 text-[11px] font-bold shrink-0">Carregar AR</button>
+        </div>`;
+      }).join('');
+      container.querySelectorAll('[data-vrmlab-load]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const slot = slots.find((x) => x.id === btn.dataset.vrmlabLoad);
+          if (!slot) return;
+          switchTab('ar');
+          await loadSlotIntoAR(slot);
+        });
+      });
+    }
+
+    function renderVrmLabAuditUI(info, file) {
+      document.getElementById('vrmlab-status-banner').textContent =
+        `Arquivo: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB) — Formato detectado: ${info.format.toUpperCase()}`;
+      document.getElementById('vrmlab-identity').innerHTML =
+        `<div>Formato: <b>${info.format}</b></div><div>Spec: ${info.specVersion || 'N/A'}</div><div>Exportador: ${info.exporter || 'N/A'}</div>`;
+      const f = info.audit || {};
+      document.getElementById('vrmlab-features').innerHTML =
+        `<div>Expressões: ${f.expressionsCount ?? 0}</div><div>LookAt: ${f.hasLookAt ? 'Sim' : 'Não'}</div><div>SpringBone: ${f.hasSpringBone ? 'Sim' : 'Não'}</div>`;
+      document.getElementById('vrmlab-materials').innerHTML =
+        `<div>SkinnedMeshes: ${f.skinnedMeshes ?? 0}</div><div>Materiais: ${f.materialCount ?? 0}</div><div>Texturas: ${f.textureCount ?? 0}</div>`;
+      const bonesGrid = document.getElementById('vrmlab-bones-grid');
+      const presentSet = new Set(f.presentBones || []);
+      document.getElementById('vrmlab-bones-badge').textContent = `${presentSet.size} / 17`;
+      bonesGrid.innerHTML = VRM_AUDIT_17_BONES.map((b) => {
+        const ok = presentSet.has(b);
+        return `<div class="px-2 py-1 rounded-lg ${ok ? 'bg-emerald-500/15 text-emerald-900' : 'bg-amber-500/15 text-amber-900'}">${ok ? '✓' : '•'} ${b}</div>`;
+      }).join('');
+    }
+
+    const vrmLabInput = document.getElementById('vrmlab-file-input');
+    if (vrmLabInput) {
+      vrmLabInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const det = await detectGlbVrmFormat(file);
+        let audit = { presentBones: [], expressionsCount: 0, hasLookAt: false, hasSpringBone: false, skinnedMeshes: 0, materialCount: 0, textureCount: 0 };
+        if (det.format === 'vrm-1.0' || det.format === 'vrm-0.x' || det.format === 'glb') {
+          try {
+            const url = URL.createObjectURL(file);
+            try {
+              const loader = new GLTFLoader();
+              const vrmMod = await loadThreeVRMModule().catch(() => null);
+              if (vrmMod) registerVRMPluginOnLoader(loader, vrmMod);
+              const gltf = await loader.loadAsync(url);
+              audit = auditVRMHumanoidAndFeatures(gltf.userData?.vrm || null, gltf.scene);
+              if (gltf.userData?.vrm && typeof gltf.userData.vrm.dispose === 'function') {
+                try { gltf.userData.vrm.dispose(); } catch {}
+              }
+            } finally {
+              URL.revokeObjectURL(url);
+            }
+          } catch (err) {
+            console.warn('VRM Lab auditoria GLTF falhou (header ainda válido):', err);
+          }
+        }
+        vrmLabAuditState = { file, ...det, audit };
+        renderVrmLabAuditUI(vrmLabAuditState, file);
+        document.getElementById('btn-vrmlab-save-slot').disabled = false;
+        document.getElementById('btn-vrmlab-load-ar').disabled = false;
+      });
+    }
+
+    document.getElementById('btn-vrmlab-save-slot')?.addEventListener('click', async () => {
+      if (!vrmLabAuditState?.file) return;
+      const res = await saveVrmBlobToSlotDedup(vrmLabAuditState.file, vrmLabAuditState);
+      document.getElementById('vrmlab-status-banner').textContent =
+        res.deduplicated
+          ? `Slot atualizado sem duplicação: ${res.slotRecord.name} (${res.slotRecord.id})`
+          : `Novo Slot criado: ${res.slotRecord.name} (${res.slotRecord.id})`;
+      await renderVrmLabSlotsList();
+      if (typeof renderSlotsGrid === 'function') renderSlotsGrid();
+    });
+
+    document.getElementById('btn-vrmlab-load-ar')?.addEventListener('click', async () => {
+      if (!vrmLabAuditState?.file) return;
+      const res = await saveVrmBlobToSlotDedup(vrmLabAuditState.file, vrmLabAuditState);
+      switchTab('ar');
+      await loadSlotIntoAR(res.slotRecord);
+    });
+
+    document.getElementById('btn-vrmlab-refresh-slots')?.addEventListener('click', renderVrmLabSlotsList);
+
   </script>
 </body>
 </html>

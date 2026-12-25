@@ -1235,49 +1235,128 @@
 
     const DB_NAME = 'DreArNimeDB', DB_VERSION = 6;
     let db = null;
+    let dbOpenPromise = null;
+    let dbLastOpenError = null;
+
+    // Uma única abertura compartilhada evita que boot, importação e exportação
+    // disputem várias conexões do mesmo banco.
     function openDBWithTimeout(timeoutMs = 15000) {
-      return new Promise((resolve) => {
-        let settled = false;
-        const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
-        const timer = setTimeout(() => finish(null), timeoutMs);
-        if (typeof indexedDB === 'undefined') { clearTimeout(timer); return finish(null); }
+      if (db) {
         try {
-          const req = indexedDB.open(DB_NAME, DB_VERSION);
-          req.onupgradeneeded = (e) => {
-            const d = e.target.result;
-            ['slots', 'models', 'textures', 'media', 'folders', 'meta'].forEach((n) => {
-              if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: n === 'textures' || n === 'folders' ? 'slotId' : n === 'meta' ? 'key' : 'id' });
+          if (db.objectStoreNames.contains('slots')) return Promise.resolve(db);
+        } catch {}
+        try { db.close(); } catch {}
+        db = null;
+      }
+      if (dbOpenPromise) return dbOpenPromise;
+      dbOpenPromise = new Promise((resolve, reject) => {
+        let settled = false;
+        let blocked = false;
+        let timedOut = false;
+        let req;
+        const finish = (error, value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (error) {
+            dbLastOpenError = error;
+            reject(error);
+          } else {
+            dbLastOpenError = null;
+            resolve(value);
+          }
+        };
+        const timer = setTimeout(() => {
+          timedOut = true;
+          const message = blocked
+            ? 'O navegador informou que a abertura do banco está bloqueada por outra conexão. Feche outras abas ou janelas do DreArNime e tente novamente. Seus dados foram preservados.'
+            : 'O banco local não respondeu em 15 segundos. Isso não confirma que exista outra janela aberta; pode ser uma falha de acesso do navegador. Seus dados foram preservados.';
+          finish(new Error(message));
+        }, timeoutMs);
+
+        if (typeof indexedDB === 'undefined') {
+          finish(new Error('Este navegador não disponibilizou o IndexedDB para o DreArNime.'));
+          return;
+        }
+        try {
+          req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const database = event.target.result;
+            ['slots', 'models', 'textures', 'media', 'folders', 'meta'].forEach((name) => {
+              if (!database.objectStoreNames.contains(name)) {
+                database.createObjectStore(name, {
+                  keyPath: name === 'textures' || name === 'folders' ? 'slotId' : name === 'meta' ? 'key' : 'id'
+                });
+              }
             });
           };
-          req.onsuccess = (e) => { clearTimeout(timer); db = e.target.result; finish(db); };
-          req.onerror = () => { clearTimeout(timer); finish(null); };
-          // Um banco aberto em outra aba pode bloquear temporariamente a abertura.
-          // Não falhar imediatamente: aguardar sucesso/erro real ou o timeout.
-          req.onblocked = () => console.warn('Abertura do IndexedDB aguardando outra conexão ser liberada.');
-        } catch { clearTimeout(timer); finish(null); }
-      });
+          req.onblocked = () => {
+            blocked = true;
+            console.warn('IndexedDB: abertura bloqueada por outra conexão; aguardando liberação.');
+          };
+          req.onerror = () => finish(req.error || new Error('O navegador recusou a abertura do banco local.'));
+          req.onsuccess = () => {
+            const opened = req.result;
+            // Se o timeout já ocorreu, não manter uma conexão tardia aberta.
+            if (timedOut || settled) {
+              try { opened.close(); } catch {}
+              return;
+            }
+            opened.onversionchange = () => {
+              try { opened.close(); } catch {}
+              if (db === opened) db = null;
+            };
+            opened.onclose = () => { if (db === opened) db = null; };
+            db = opened;
+            finish(null, opened);
+          };
+        } catch (error) {
+          finish(error instanceof Error ? error : new Error(String(error)));
+        }
+      }).finally(() => { dbOpenPromise = null; });
+      return dbOpenPromise;
     }
+
     async function ensureDBAvailable() {
-      if (db) {
-        try { const tx = db.transaction('slots', 'readonly'); tx.abort(); return db; }
-        catch { db = null; }
+      let opened = db;
+      if (opened) {
+        try {
+          if (!opened.objectStoreNames.contains('slots')) throw new Error('A área de personagens não existe.');
+          // Executa uma leitura real e aguarda a transação terminar; não aborta
+          // artificialmente uma transação apenas para testar a conexão.
+          await new Promise((resolve, reject) => {
+            let tx;
+            try {
+              tx = opened.transaction('slots', 'readonly');
+              tx.objectStore('slots').count();
+            } catch (error) { reject(error); return; }
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error || new Error('Falha ao testar a leitura do banco.'));
+            tx.onabort = () => reject(tx.error || new Error('A leitura de teste do banco foi cancelada.'));
+          });
+        } catch (error) {
+          console.warn('Conexão existente do IndexedDB não passou na verificação; tentando reabrir.', error);
+          try { opened.close(); } catch {}
+          if (db === opened) db = null;
+          opened = null;
+        }
       }
-      const opened = await openDBWithTimeout(15000);
-      if (!opened) throw new Error('Não foi possível abrir o banco local após aguardar 15 segundos. Feche outras abas/janelas do DreArNime e tente novamente. Seus dados não foram apagados.');
-      for (const name of ['slots', 'models', 'textures', 'folders']) {
-        if (!opened.objectStoreNames.contains(name)) throw new Error(`O banco local está incompleto: falta a área “${name}”. Não será feita nenhuma alteração.`);
-      }
+      if (!opened) opened = await openDBWithTimeout(15000);
+      const requiredStores = ['slots', 'models', 'textures', 'folders'];
+      const missing = requiredStores.filter((name) => !opened.objectStoreNames.contains(name));
+      if (missing.length) throw new Error(`O banco local está incompleto: não foi encontrada a área ${missing.join(', ')}. Nenhum dado foi apagado.`);
       return opened;
     }
+
     const idbGetAllStrict = (name) => new Promise((resolve, reject) => {
       if (!db || !db.objectStoreNames.contains(name)) return reject(new Error(`Banco local indisponível: área “${name}” não encontrada.`));
       let tx, req;
       try { tx = db.transaction(name, 'readonly'); req = tx.objectStore(name).getAll(); }
       catch (err) { reject(err); return; }
-      let result;
+      let result = [];
       req.onsuccess = () => { result = req.result || []; };
       req.onerror = () => reject(req.error || new Error(`Não foi possível ler “${name}” do banco local.`));
-      tx.oncomplete = () => resolve(result || []);
+      tx.oncomplete = () => resolve(result);
       tx.onerror = () => reject(tx.error || new Error(`Falha ao consultar “${name}” no banco local.`));
       tx.onabort = () => reject(tx.error || new Error(`Consulta de “${name}” foi cancelada.`));
     });
@@ -3414,8 +3493,9 @@
       applyAppModeUI(); setupDynamicBranding(); renderPosesGrid(); bindUIEvents(); checkWebXRSupport();
       setPerfOverlayOptions(); initPerfOverlayDrag();
       setSplash(45, 'Abrindo banco local...');
-      await openDBWithTimeout(2500);
-      try { slots = await migrateSlotsSafely(); } catch { slots = [createNaomiSlot()]; }
+      try { await ensureDBAvailable(); }
+      catch (error) { console.warn('Banco local indisponível durante a inicialização; o app seguirá sem alterar os dados existentes.', error || dbLastOpenError); }
+      try { slots = await migrateSlotsSafely(); } catch (error) { console.warn('Não foi possível carregar os personagens persistidos.', error); slots = [createNaomiSlot()]; }
       updateSettingsGallerySummary(); setSplash(72, 'Preparando palco 3D...');
 
       performanceMode = getPerformanceMode();

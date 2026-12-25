@@ -3240,24 +3240,98 @@
       document.querySelectorAll('.chk-watermark-toggle').forEach((chk) => {
         chk.addEventListener('change', (e) => setWatermarkEnabled(e.target.checked));
       });
+      // Backup completo: modelos e texturas são armazenados como Data URLs,
+      // pois JSON.stringify(Blob) não preserva os bytes dos arquivos.
+      const blobToBackupData = (blob) => new Promise((resolve, reject) => {
+        if (!(blob instanceof Blob)) return reject(new Error('Arquivo de modelo/textura ausente ou inválido.'));
+        const reader = new FileReader();
+        reader.onload = () => resolve({ dataUrl: String(reader.result || ''), type: blob.type || 'application/octet-stream', size: blob.size || 0 });
+        reader.onerror = () => reject(reader.error || new Error('Não foi possível ler um arquivo do backup.'));
+        reader.readAsDataURL(blob);
+      });
+      const backupDataToBlob = async (record) => {
+        if (!record || typeof record.dataUrl !== 'string' || !record.dataUrl.startsWith('data:')) throw new Error('Arquivo de backup inválido.');
+        const response = await fetch(record.dataUrl);
+        if (!response.ok) throw new Error('Não foi possível reconstruir um arquivo do backup.');
+        return await response.blob();
+      };
+      const idbPutChecked = (name, obj) => new Promise((resolve, reject) => {
+        if (!db || !db.objectStoreNames.contains(name)) return reject(new Error('Banco local indisponível. Abra o DreArNime novamente e tente importar.'));
+        let tx;
+        try { tx = db.transaction(name, 'readwrite'); tx.objectStore(name).put(obj); }
+        catch (err) { reject(err); return; }
+        tx.oncomplete = () => { if (keyField[name]) memStore[name].set(obj[keyField[name]], obj); resolve(obj); };
+        tx.onerror = () => reject(tx.error || new Error('Falha ao gravar dados no banco local.'));
+        tx.onabort = () => reject(tx.error || new Error('Gravação cancelada no banco local.'));
+      });
       const btnExport = document.getElementById('btn-export-backup');
       if (btnExport) btnExport.addEventListener('click', async () => {
-        const folders = await idbGetAll('folders');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: '6.3', exportedAt: Date.now(), slots, folders }, null, 2)], { type: 'application/json' }));
-        a.download = `DreArNime-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-        showToast('Backup exportado!', 'success');
+        try {
+          if (!db) throw new Error('Banco local indisponível. Não foi possível criar um backup confiável.');
+          const [allSlots, allModels, allTextures, folders] = await Promise.all([
+            idbGetAll('slots'), idbGetAll('models'), idbGetAll('textures'), idbGetAll('folders')
+          ]);
+          const models = [];
+          for (const rec of allModels) {
+            if (!rec?.id || !rec.blob) continue;
+            models.push({ id: rec.id, file: await blobToBackupData(rec.blob) });
+          }
+          const textures = [];
+          for (const rec of allTextures) {
+            const items = [];
+            for (const item of (rec.items || [])) {
+              if (!item?.blob) continue;
+              items.push({ name: item.name || 'textura', type: item.type || item.blob.type || '', file: await blobToBackupData(item.blob) });
+            }
+            textures.push({ slotId: rec.slotId, items });
+          }
+          const backup = { format: 'DreArNime-full-backup', version: '7.0', exportedAt: Date.now(), slots: allSlots, models, textures, folders };
+          const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = url; a.download = `DreArNime-backup-completo-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          showToast(`Backup completo exportado: ${models.length} modelo(s).`, 'success');
+        } catch (err) { console.error('Erro ao exportar backup completo:', err); showToast(err?.message || 'Não foi possível exportar o backup.', 'error'); }
       });
       const inputImport = document.getElementById('input-import-backup');
       if (inputImport) inputImport.addEventListener('change', async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
         try {
+          if (!db) throw new Error('Banco local indisponível. Seus dados não foram alterados.');
           const data = JSON.parse(await f.text());
-          if (Array.isArray(data.slots)) { for (const s of data.slots) await idbPut('slots', s); slots = await idbGetAll('slots'); }
-          if (Array.isArray(data.folders)) { for (const fl of data.folders) await idbPut('folders', fl); }
+          if (!data || !Array.isArray(data.slots)) throw new Error('Este arquivo não contém uma lista válida de personagens.');
+          // Primeiro reconstrói e grava os arquivos; só depois atualiza os slots.
+          // Assim, um personagem importado não aparece como carregável sem seu modelo.
+          let restoredModels = 0, restoredTextures = 0;
+          for (const rec of (Array.isArray(data.models) ? data.models : [])) {
+            if (!rec?.id || !rec.file) continue;
+            const modelBlob = await backupDataToBlob(rec.file);
+            await idbPutChecked('models', { id: rec.id, blob: modelBlob });
+            restoredModels++;
+          }
+          for (const rec of (Array.isArray(data.textures) ? data.textures : [])) {
+            if (!rec?.slotId || !Array.isArray(rec.items)) continue;
+            const items = [];
+            for (const item of rec.items) {
+              if (!item?.file) continue;
+              const textureBlob = await backupDataToBlob(item.file);
+              items.push({ name: item.name || 'textura', type: item.type || textureBlob.type || '', blob: textureBlob });
+            }
+            await idbPutChecked('textures', { slotId: rec.slotId, items });
+            restoredTextures += items.length;
+          }
+          for (const s of data.slots) {
+            if (!s?.id) continue;
+            await idbPutChecked('slots', s);
+          }
+          if (Array.isArray(data.folders)) for (const fl of data.folders) if (fl?.slotId) await idbPutChecked('folders', fl);
+          slots = await idbGetAll('slots');
           renderSlotsGrid(); await renderGallery(); updateSettingsGallerySummary();
-          showToast('Backup importado!', 'success');
-        } catch { showToast('Arquivo JSON inválido.', 'error'); }
+          const legacy = !Array.isArray(data.models);
+          showToast(legacy
+            ? 'Personagens importados. Este backup antigo não contém os arquivos 3D; faça um novo backup completo na origem.'
+            : `Backup restaurado: ${restoredModels} modelo(s) e ${restoredTextures} textura(s).`, legacy ? 'warning' : 'success');
+        } catch (err) { console.error('Erro ao importar backup:', err); showToast(err?.message || 'Não foi possível importar o backup. Os dados não foram apagados.', 'error'); }
         e.target.value = '';
       });
       const btnResetDemo = document.getElementById('btn-reset-demo');
